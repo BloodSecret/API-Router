@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Astra API — API Router</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="qwebchannel.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="titlebar">
+      <div class="title-brand"><img src="assets/astra-stitch.png" alt=""><span>Astra API — API Router</span></div>
+      <div class="window-controls">
+        <button data-action="window_action" data-window="minimize" aria-label="Свернуть окно">remove</button>
+        <button data-action="window_action" data-window="maximize" aria-label="Развернуть окно">crop_square</button>
+        <button data-action="window_action" data-window="close" aria-label="Закрыть окно" class="close-window">close</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="brand"><img src="assets/astra-stitch.png" alt="Astra API"><div><b>ASTRA API</b><span>API Router</span></div></div>
+        <nav id="navigation" aria-label="Основная навигация"></nav>
+        <div class="side-status"><div><span>Прокси</span><span id="side-status" class="badge">Нет данных</span></div><code id="side-address">—</code></div>
+      </aside>
+      <main id="content" class="content" tabindex="-1">
+        <header class="page-header"><h1>Astra API</h1><p>Ожидание снимка состояния от backend.</p></header>
+      </main>
+    </div>
+    <footer class="statusbar"><span id="storage-label">Хранилище секретов: —</span><span>Astra API · LiteLLM Proxy</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal"><div id="modal-body"></div></dialog>
+</body>
+</html>

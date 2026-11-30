@@ -1,0 +1,380 @@
+"""Единственная, строго ограниченная точка доступа HTML к Python backend."""
+
+from __future__ import annotations
+
+from datetime import datetime
+import json
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from PySide6.QtCore import QObject, QTimer, Qt, Signal, Slot
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QLineEdit
+
+from app.core.models import RouterSettings
+from app.core.secrets import redact_secrets
+from app.ui.workers import TaskRunner
+
+
+class WebBridge(QObject):
+    response = Signal(str, str)
+    changed = Signal(str)
+    notice = Signal(str, str)
+    secret_prompt = Signal(dict, dict, object)
+    window_action_requested = Signal(str)
+    clipboard_requested = Signal(str)
+    save_logs_prompt = Signal(object, object)
+
+    def __init__(self, controller, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.controller = controller
+        self.runner = TaskRunner(self)
+        self._mutation_lock = threading.RLock()
+        self._actions: dict[str, Callable[[dict[str, Any]], Any]] = {
+            "snapshot": lambda _p: self.snapshot(),
+            "server_start": lambda _p: self._server(self.controller.start_server),
+            "server_stop": lambda _p: self._server(self.controller.stop_server),
+            "server_restart": lambda _p: self._server(self.controller.restart_server),
+            "copy_api_address": lambda _p: self._copy("api_address"),
+            "copy_master_key": lambda _p: self._copy("master_key"),
+            "regenerate_master_key": lambda _p: self._regenerate(),
+            "save_settings": self._save_settings,
+            "clear_logs": lambda _p: self.controller.server.clear_logs(),
+            "save_logs": lambda _p: self._save_logs(),
+            "list_backups": lambda _p: [p.name for p in self.controller.storage.list_backups()],
+            "window_action": self._window_action,
+            "create_provider": self._create_provider,
+            "update_provider": lambda p: self.controller.update_provider(str(p.get("id", "")), p),
+            "delete_provider": lambda p: self.controller.delete_provider(str(p.get("id", ""))),
+            "create_credential": self._prompt_credential,
+            "create_azure_credential": self._prompt_credential,
+            "replace_key": lambda p: self._prompt_credential({**p, "replace": True}),
+            "update_credential": self._update_credential,
+            "delete_credential": self._delete_credential,
+            "check_credential": self._check_credential,
+            "discover": self._discover,
+            "rename_model": self._rename_model,
+            "add_alias": lambda p: self.controller.get_registry().add_alias(str(p.get("id", "")), str(p.get("alias", ""))),
+            "update_model": lambda p: self.controller.update_model(str(p.get("id", "")), p),
+            "update_source": lambda p: self.controller.update_source(str(p.get("id", "")), p),
+            "merge_models": lambda p: self.controller.get_registry().merge_models(str(p.get("target_id", "")), str(p.get("source_id", ""))),
+            "split_source": lambda p: self.controller.get_registry().split_source(str(p.get("id", ""))),
+            "resolve_match": lambda p: self.controller.get_registry().resolve_match_suggestion(str(p.get("id", "")), str(p.get("decision", ""))),
+            "create_category": lambda p: self.controller.create_category(p),
+            "rename_category": lambda p: self.controller.get_registry().rename_category(str(p.get("id", "")), str(p.get("name", ""))),
+            "delete_category": lambda p: self.controller.get_registry().delete_category(str(p.get("id", ""))),
+            "restore_source": lambda p: self.controller.restore_source(str(p.get("id", ""))),
+            "add_manual_model": self._manual_model,
+        }
+        self._timer = QTimer(self)
+        self._timer.setInterval(1500)
+        self._timer.timeout.connect(self.refresh)
+        self._timer.start()
+        self.window = None
+        self.secret_prompt.connect(self._show_secret_prompt, Qt.ConnectionType.QueuedConnection)
+        self.window_action_requested.connect(self._apply_window_action, Qt.ConnectionType.QueuedConnection)
+        self.clipboard_requested.connect(self._set_clipboard, Qt.ConnectionType.QueuedConnection)
+        self.save_logs_prompt.connect(self._show_save_logs, Qt.ConnectionType.QueuedConnection)
+        self._discovery_file = Path(self.controller.root) / "settings" / "discovery.json"
+        self._discovery_timer = QTimer(self)
+        self._discovery_timer.setInterval(60 * 60 * 1000)
+        self._discovery_timer.timeout.connect(self._scheduled_discovery)
+        self._discovery_timer.start()
+        QTimer.singleShot(900, self._scheduled_discovery)
+
+    def _safe_error(self, exc: Exception) -> str:
+        try:
+            env_names = [r.env_name for r in self.controller.list_routes()]
+            if self.controller.registry is not None:
+                env_names += [c["keyring_ref"] for c in self.controller.registry.list_credentials()]
+            secrets = self.controller.secrets.collect_all_secrets(env_names)
+        except Exception:
+            secrets = []
+        return redact_secrets(str(exc) or exc.__class__.__name__, secrets)
+
+    @Slot(str, str, str)
+    def request(self, request_id: str, action: str, payload_json: str) -> None:
+        handler = self._actions.get(action)
+        if handler is None:
+            self.response.emit(request_id, json.dumps({"ok": False, "error": "Действие не поддерживается."}))
+            return
+        try:
+            payload = json.loads(payload_json or "{}")
+        except (ValueError, TypeError):
+            self.response.emit(request_id, json.dumps({"ok": False, "error": "Некорректные параметры действия."}))
+            return
+        values = payload if isinstance(payload, dict) else {}
+
+        def work():
+            with self._mutation_lock:
+                result = handler(values)
+                needs_restart = action in {
+                    "create_credential", "create_azure_credential", "replace_key", "delete_credential", "discover", "check_credential",
+                    "add_manual_model", "merge_models", "split_source", "add_alias",
+                    "update_source", "save_settings", "update_provider",
+                }
+                if action == "update_credential":
+                    needs_restart = any(k in values for k in ("priority", "status", "api_key"))
+                if action == "update_model":
+                    needs_restart = "name" in values or "categories" in values
+                if needs_restart and self.controller.server.is_running:
+                    active = [s for s in self.controller.smart_sources()
+                              if s.get("enabled") and s.get("status") == "active"]
+                    if active:
+                        # Key rotation/deletion must clear the child's inherited secret env.
+                        # Restart runs in QRunnable; the GUI thread remains responsive.
+                        self.controller.restart_server()
+                    else:
+                        self.controller.stop_server()
+                return result
+
+        self.runner.submit(
+            work,
+            on_success=lambda data: self.response.emit(
+                request_id, json.dumps({"ok": True, "data": data}, ensure_ascii=False, default=str)
+            ),
+            on_error=lambda error: self.response.emit(
+                request_id, json.dumps({"ok": False, "error": self._safe_error(RuntimeError(error))}, ensure_ascii=False)
+            ),
+        )
+
+    def execute(self, action: str, payload: dict[str, Any] | None = None) -> Any:
+        """Синхронный вызов для автотестов; GUI использует request()."""
+        handler = self._actions.get(action)
+        if handler is None:
+            raise ValueError("Действие не поддерживается.")
+        return handler(payload or {})
+
+    def snapshot(self) -> dict[str, Any]:
+        registry = self.controller.get_registry()
+        monitor = getattr(self.controller, "event_monitor", None)
+        if monitor is not None:
+            monitor.process()
+        settings = self.controller.load_settings()
+        routes = self.controller.list_routes()
+        started = self.controller.server.started_at
+        uptime = int((datetime.now() - started).total_seconds()) if started and self.controller.server.is_running else 0
+        data = {
+            "server": {
+                "state": self.controller.server.state,
+                "pid": self.controller.server.pid,
+                "uptime": uptime,
+                "address": self.controller.server.api_address(settings),
+                "log_version": self.controller.server.log_version,
+            },
+            "settings": settings.to_dict(),
+            "routes": [
+                {**r.to_dict(), "has_key": self.controller.has_secret(r.env_name)} for r in routes
+            ],
+            "logs": self.controller.server.log_lines(),
+            "errors": self.controller.server.error_lines(),
+            "providers": [], "credentials": [], "models": [], "categories": [],
+            "excluded": [], "suggestions": [], "history": [],
+        }
+        if registry is not None:
+            extra = registry.snapshot()
+            if isinstance(extra, dict):
+                data.update(extra)
+        if monitor is not None:
+            data["history"] = registry.list_proxy_events(200)
+        return data
+
+    def refresh(self) -> None:
+        try:
+            self.changed.emit(json.dumps(self.snapshot(), ensure_ascii=False, default=str))
+        except Exception as exc:
+            self.notice.emit("ERROR", self._safe_error(exc))
+
+    def _server(self, operation) -> dict[str, Any]:
+        operation()
+        self.refresh()
+        return self.snapshot()["server"]
+
+    def _copy(self, target: str) -> str:
+        if target not in {"api_address", "master_key"}:
+            raise ValueError("Недопустимый тип данных для буфера обмена.")
+        # Не передаём скопированный текст сигналом: QWebChannel сериализует
+        # Qt-сигналы в JavaScript, поэтому master key нельзя класть в payload.
+        self.clipboard_requested.emit(target)
+        return "Скопировано в буфер обмена."
+
+    def _set_clipboard(self, target: str) -> None:
+        if target == "master_key":
+            value = self.controller.master_key()
+        elif target == "api_address":
+            value = self.controller.server.api_address(self.controller.load_settings())
+        else:
+            return
+        QApplication.clipboard().setText(value)
+
+    def _regenerate(self) -> str:
+        self.controller.regenerate_master_key()
+        return "Новый master key сохранён в Windows Credential Manager."
+
+    def _save_settings(self, payload: dict[str, Any]) -> None:
+        settings = RouterSettings.from_dict({**self.controller.load_settings().to_dict(), **payload})
+        self.controller.save_settings(settings)
+        self.refresh()
+
+    def _save_logs(self) -> str:
+        result: list[str] = []
+        error: list[Exception] = []
+        done = threading.Event()
+        self.save_logs_prompt.emit(self.controller.server.log_lines(), (result, error, done))
+        if not done.wait(300):
+            raise RuntimeError("Диалог сохранения журнала превысил время ожидания.")
+        if error:
+            raise error[0]
+        return result[0] if result else "Сохранение отменено."
+
+    def _show_save_logs(self, lines, context) -> None:
+        result, error, done = context
+        try:
+            path, _ = QFileDialog.getSaveFileName(
+                self.window, "Сохранить журнал", "router-logs.txt", "Текстовые файлы (*.txt)"
+            )
+            if path:
+                Path(path).write_text("\n".join(lines), encoding="utf-8")
+                result.append("Журнал сохранён без API-ключей.")
+            else:
+                result.append("Сохранение отменено.")
+        except Exception as exc:
+            error.append(exc)
+        finally:
+            done.set()
+
+    def _create_provider(self, payload: dict[str, Any]) -> Any:
+        return self.controller.create_provider(payload)
+
+    def _window_action(self, payload: dict[str, Any]) -> bool:
+        action = str(payload.get("action", ""))
+        if action not in {"minimize", "maximize", "close"}:
+            raise ValueError("Неизвестное действие окна.")
+        self.window_action_requested.emit(action)
+        return True
+
+    def _apply_window_action(self, name: str) -> None:
+        if self.window is None:
+            return
+        action = {"minimize": self.window.showMinimized,
+                  "maximize": self.window.toggle_maximized,
+                  "close": self.window.close}.get(name)
+        if action:
+            action()
+
+    def _update_credential(self, payload: dict[str, Any]) -> Any:
+        return self.controller.update_credential(str(payload.get("id", "")), payload)
+
+    def _prompt_credential(self, payload: dict[str, Any]) -> Any:
+        """Секрет вводится вне WebEngine и не сериализуется в JavaScript."""
+        result: dict[str, Any] = {}
+        error: list[Exception] = []
+        done = threading.Event()
+
+        self.secret_prompt.emit(dict(payload), result, (error, done))
+        if not done.wait(300):
+            raise RuntimeError("Диалог ввода API-ключа закрыт по таймауту.")
+        if error:
+            raise error[0]
+        credential = result.get("credential")
+        if credential is None:
+            return {"cancelled": True}
+        if credential.get("auth_type") == "azure_entra_client_credentials":
+            return credential
+        try:
+            discovery = self.controller.discover_models(credential["id"], complete=False)
+            failure = discovery.get(credential["id"], {}).get("error")
+            if failure:
+                credential["model_discovery_error"] = failure
+        except Exception as exc:
+            credential["model_discovery_error"] = self._safe_error(exc)
+        return credential
+
+    def _show_secret_prompt(self, payload: dict, result: dict, context: object) -> None:
+        error, done = context
+        try:
+            value, accepted = QInputDialog.getText(
+                self.window,
+                "Заменить Azure Entra Client Secret" if payload.get("replace")
+                and payload.get("auth_type") == "azure_entra_client_credentials" else (
+                    "Заменить API Key" if payload.get("replace") else (
+                    "Azure Entra Client Secret" if payload.get("auth_type") == "azure_entra_client_credentials"
+                    else "Новый API Key"
+                    )
+                ),
+                "Client Secret сохранится только в Windows Credential Manager:"
+                if payload.get("auth_type") == "azure_entra_client_credentials"
+                else "Ключ сохранится только в Windows Credential Manager:",
+                QLineEdit.Password,
+            )
+            if accepted:
+                if payload.get("replace"):
+                    update = {k: v for k, v in payload.items() if k not in {"replace", "api_key"}}
+                    result["credential"] = self.controller.update_credential(
+                        str(payload.get("id", "")), {**update, "api_key": value}
+                    )
+                else:
+                    if payload.get("auth_type") == "azure_entra_client_credentials":
+                        result["credential"] = self.controller.create_azure_oauth_credential(
+                            {**payload, "client_secret": value}
+                        )
+                    else:
+                        result["credential"] = self.controller.create_credential(
+                            {**payload, "api_key": value}
+                        )
+        except Exception as exc:
+            error.append(exc)
+        finally:
+            value = ""
+            done.set()
+
+    def _scheduled_discovery(self) -> None:
+        """Первичное и суточное обнаружение моделей; сетевые операции в QRunnable."""
+        try:
+            self.controller.get_registry()
+            if not self.controller.get_registry().list_credentials():
+                return
+            saved = json.loads(self._discovery_file.read_text(encoding="utf-8")) if self._discovery_file.exists() else {}
+            last = float(saved.get("last_attempt", 0))
+            now = time.time()
+            interval_hours = self.controller.load_settings().discovery_interval_hours
+            if now - last < max(1, int(interval_hours)) * 60 * 60:
+                return
+            self._discovery_file.parent.mkdir(parents=True, exist_ok=True)
+            temp = self._discovery_file.with_suffix(".tmp")
+            temp.write_text(json.dumps({"last_attempt": now}), encoding="utf-8")
+            temp.replace(self._discovery_file)
+        except Exception as exc:
+            self.notice.emit("WARN", self._safe_error(exc))
+            return
+
+        def discovered(result):
+            failures = [self.controller.get_registry().get_credential(cid)["name"]
+                        for cid, value in result.items() if isinstance(value, dict) and value.get("error")]
+            if failures:
+                self.notice.emit("WARN", "Не удалось обновить модели для части ключей: " + ", ".join(failures))
+            self.refresh()
+
+        self.runner.submit(lambda: self.controller.discover_models(complete=True), on_success=discovered,
+                           on_error=lambda error: self.notice.emit("ERROR", self._safe_error(RuntimeError(error))))
+
+    def _delete_credential(self, payload: dict[str, Any]) -> Any:
+        return self.controller.delete_credential(str(payload.get("id", "")))
+
+    def _check_credential(self, payload: dict[str, Any]) -> Any:
+        return self.controller.check_credential(str(payload.get("id", "")))
+
+    def _discover(self, payload: dict[str, Any]) -> Any:
+        return self.controller.discover_models(str(payload.get("credential_id", "")) or None)
+
+    def _rename_model(self, payload: dict[str, Any]) -> Any:
+        return self.controller.get_registry().rename_model(str(payload.get("id", "")), str(payload.get("name", "")))
+
+    def _manual_model(self, payload: dict[str, Any]) -> Any:
+        model_id = str(payload.get("model_id", "")).strip()
+        if not model_id:
+            raise ValueError("Укажите реальный Model ID.")
+        return self.controller.get_registry().discover_models(
+            str(payload.get("credential_id", "")), [model_id], complete=False
+        )

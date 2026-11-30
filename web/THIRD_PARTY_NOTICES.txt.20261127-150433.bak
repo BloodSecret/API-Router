@@ -1,0 +1,10 @@
+qwebchannel.js is distributed by The Qt Company and KDAB under LGPL-3.0-or-later / GPL-2.0-or-later / Qt Commercial License.
+Source: https://code.qt.io/cgit/qt/qtwebchannel.git/tree/src/webchannel/qwebchannel.js?h=6.12
+
+Local post analysis (downloaded on demand to %LOCALAPPDATA%\APIRouter\runtime, not bundled in the EXE):
+- Qwen2.5-1.5B-Instruct GGUF model: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
+- llama-cpp-python and bundled llama.cpp native libraries: MIT. Source: https://github.com/abetlen/llama-cpp-python
+- The Router's local CPU wheel is built from llama-cpp-python 0.3.38 with AVX2 enabled and AVX-512 disabled for CPU compatibility.
+
+Telegram account integration:
+- Telethon MTProto client: MIT. Source: https://github.com/LonamiWebs/Telethon
