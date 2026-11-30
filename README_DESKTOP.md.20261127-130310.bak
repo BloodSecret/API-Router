@@ -1,0 +1,28 @@
+# Astra API Router — desktop build
+
+## Запуск из исходников
+
+```powershell
+cd C:\AI-Router
+.\.venv\Scripts\python.exe -m app.main
+```
+
+Нужен Python 3.10 и зависимости из `requirements.txt`.
+
+## One-file сборка
+
+```powershell
+cd C:\AI-Router
+cmd /c build_onefile.bat
+```
+
+Результат: `dist\APIRouter.exe`. LiteLLM стартует этим же EXE как отдельный дочерний процесс.
+
+## Данные и секреты
+
+- Постоянные данные: `%LOCALAPPDATA%\APIRouter\`.
+- API-ключи и master key: только Windows Credential Manager (`keyring`).
+- SQLite хранит provider/credential references, модели, категории и состояние маршрута; секретов там нет.
+- При миграции SQLite до смены схемы создаётся `router.db.pre-migration-*.bak`.
+
+Legacy QWidget интерфейс можно запустить аргументом `--legacy-ui`.

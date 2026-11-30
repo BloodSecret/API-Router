@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6")
+
+
+def test_bridge_does_not_return_master_key(controller):
+    from app.ui.web_bridge import WebBridge
+
+    bridge = WebBridge(controller)
+    data = bridge.snapshot()
+    assert "master_key" not in str(data).lower()
+    assert controller.master_key() not in str(data)
+    assert bridge.execute("snapshot", {}) == data
+
+
+def test_bridge_rejects_unknown_actions(controller):
+    from app.ui.web_bridge import WebBridge
+
+    with pytest.raises(ValueError, match="не поддерживается"):
+        WebBridge(controller).execute("eval_python", {"code": "print(1)"})
+
+
+def test_master_key_is_not_emitted_through_qwebchannel(controller):
+    from app.ui.web_bridge import WebBridge
+
+    bridge = WebBridge(controller)
+    captured = []
+    bridge.clipboard_requested.connect(captured.append)
+    master = controller.master_key()
+    assert bridge.execute("copy_master_key") == "Скопировано в буфер обмена."
+    assert captured == ["master_key"]
+    assert master not in repr(captured)
+    bridge._timer.stop()
+    bridge._discovery_timer.stop()

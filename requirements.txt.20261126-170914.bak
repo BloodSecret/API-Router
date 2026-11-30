@@ -1,0 +1,7 @@
+PySide6>=6.6
+litellm[proxy]>=1.50,<1.110
+keyring>=24.0
+PyYAML>=6.0
+pyinstaller>=6.0
+pytest>=8.0
+psutil>=6.0

@@ -1,0 +1,442 @@
+141 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+141 INFO: Python: 3.10.5
+152 INFO: Platform: Windows-10-10.0.26200-SP0
+153 INFO: Python environment: C:\AI-Router\.venv
+159 INFO: Removing temporary files and cleaning cache in C:\Users\0wlnz\AppData\Local\pyinstaller
+24421 INFO: Module search paths (PYTHONPATH):
+['C:\\AI-Router',
+ 'C:\\Program Files\\Python310\\python310.zip',
+ 'C:\\Program Files\\Python310\\DLLs',
+ 'C:\\Program Files\\Python310\\lib',
+ 'C:\\Program Files\\Python310',
+ 'C:\\AI-Router\\.venv',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\win32',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\win32\\lib',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\pythonwin',
+ 'C:\\AI-Router']
+24872 INFO: Appending 'binaries' from .spec
+24875 INFO: Appending 'datas' from .spec
+25015 INFO: checking Analysis
+25015 INFO: Building Analysis because Analysis-00.toc is non existent
+25015 INFO: Looking for Python shared library...
+25015 INFO: Using Python shared library: C:\Program Files\Python310\python310.dll
+25015 INFO: Running Analysis Analysis-00.toc
+25015 INFO: Target bytecode optimization level: 0
+25016 INFO: Initializing module dependency graph...
+25018 INFO: Initializing module graph hook caches...
+25040 INFO: Analyzing modules for base_library.zip ...
+25952 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+26506 INFO: Processing standard module hook 'hook-math.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+27288 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+28069 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+28461 INFO: Caching module dependency graph...
+28520 INFO: Analyzing C:\AI-Router\app\main.py
+28534 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+28840 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+29014 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+32671 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+38188 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+44546 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+94492 INFO: Processing standard module hook 'hook-keyring.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+95151 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+95152 INFO: SetuptoolsInfo: initializing cached setuptools info...
+95839 INFO: Processing pre-safe-import-module hook 'hook-jaraco.context.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+95867 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+96097 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+96099 INFO: Processing pre-safe-import-module hook 'hook-backports.tarfile.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+96162 INFO: Processing standard module hook 'hook-backports.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+96170 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+96380 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+96440 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+96675 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+96984 INFO: Processing pre-safe-import-module hook 'hook-jaraco.functools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+96994 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+97105 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+97126 INFO: Processing standard module hook 'hook-importlib_metadata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+97178 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+97400 INFO: Processing standard module hook 'hook-pydantic.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+98288 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+98366 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+98483 INFO: Processing standard module hook 'hook-rich.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+98832 INFO: Processing standard module hook 'hook-pygments.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+100913 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+101928 INFO: Processing standard module hook 'hook-certifi.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+101954 INFO: Processing standard module hook 'hook-anyio.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+103761 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+104139 INFO: Processing standard module hook 'hook-dns.rdata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+104980 INFO: Processing standard module hook 'hook-pythoncom.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+105074 INFO: Processing standard module hook 'hook-pywintypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+106534 INFO: Processing standard module hook 'hook-urllib3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+106878 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+106993 INFO: Processing standard module hook 'hook-cryptography.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+108668 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+112675 INFO: Processing standard module hook 'hook-websockets.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+114826 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+118406 INFO: Processing standard module hook 'hook-botocore.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+120961 INFO: Processing standard module hook 'hook-dateutil.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+121036 INFO: Processing pre-safe-import-module hook 'hook-six.moves.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+121339 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+123366 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+123850 INFO: Processing standard module hook 'hook-uvicorn.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+125168 INFO: Processing standard module hook 'hook-jsonschema.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+125298 INFO: Processing standard module hook 'hook-jsonschema_specifications.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+125330 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+125686 INFO: Processing standard module hook 'hook-regex.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+127241 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+131333 INFO: Processing standard module hook 'hook-jinja2.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+132267 INFO: Processing standard module hook 'hook-boto3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+136984 INFO: Processing standard module hook 'hook-pkg_resources.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+142593 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+147723 INFO: Processing standard module hook 'hook-psycopg_binary.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+151209 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+151816 INFO: Processing standard module hook 'hook-soundfile.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+155206 INFO: Processing standard module hook 'hook-apscheduler.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+156082 INFO: Processing standard module hook 'hook-fsspec.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+160518 INFO: Processing standard module hook 'hook-orjson.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+167191 INFO: Processing standard module hook 'hook-nacl.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+176832 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+184362 INFO: Analyzing hidden import 'litellm.proxy.proxy_cli'
+184585 INFO: Analyzing hidden import 'uvicorn.loops.auto'
+184590 INFO: Analyzing hidden import 'uvicorn.protocols.http.auto'
+184591 INFO: Analyzing hidden import 'uvicorn.protocols.websockets.auto'
+184592 INFO: Analyzing hidden import 'uvicorn.lifespan.on'
+184598 INFO: Analyzing hidden import 'litellm.llms.custom_httpx.anthropic'
+184599 ERROR: Hidden import 'litellm.llms.custom_httpx.anthropic' not found
+184599 INFO: Analyzing hidden import 'keyring.backends.Windows'
+184615 INFO: Processing standard module hook 'hook-win32ctypes.core.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+185630 INFO: Processing standard module hook 'hook-pycparser.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+185932 INFO: Processing standard module hook 'hook-setuptools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+185938 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+185939 INFO: Processing pre-find-module-path hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+185942 INFO: Processing standard module hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+185995 INFO: Processing standard module hook 'hook-distutils.util.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+186024 INFO: Processing standard module hook 'hook-_osx_support.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+186588 INFO: Analyzing hidden import 'win32ctypes.pywintypes'
+186589 INFO: Analyzing hidden import 'litellm.proxy.a2a.endpoints'
+186592 INFO: Analyzing hidden import 'litellm.proxy.a2a.version_convert'
+186603 INFO: Analyzing hidden import 'litellm.proxy.client'
+186642 INFO: Analyzing hidden import 'litellm.proxy.client.cli'
+186801 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands._cli_context'
+186802 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.autoroute'
+186803 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.autoroute.commands'
+187508 INFO: Processing standard module hook 'hook-wcwidth.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+188465 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+188822 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.chat'
+188843 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.codex_settings'
+189198 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.configure'
+189231 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.credentials'
+189236 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.debug'
+189251 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.encryption'
+189254 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.http'
+189259 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.keys'
+189271 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.model_groups'
+189275 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.models'
+189290 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.teams'
+189298 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.users'
+189303 INFO: Analyzing hidden import 'litellm.proxy.collector'
+189310 INFO: Analyzing hidden import 'litellm.proxy.compliance_checks'
+189318 INFO: Analyzing hidden import 'litellm.proxy.custom_auth_auto'
+189320 INFO: Analyzing hidden import 'litellm.proxy.custom_prompt_management'
+189323 INFO: Analyzing hidden import 'litellm.proxy.custom_sso'
+189326 INFO: Analyzing hidden import 'litellm.proxy.custom_validate'
+189327 INFO: Analyzing hidden import 'litellm.proxy.decisions_endpoints'
+189329 INFO: Analyzing hidden import 'litellm.proxy.decisions_endpoints.endpoints'
+189341 INFO: Analyzing hidden import 'litellm.proxy.lambda'
+189343 INFO: Analyzing hidden import 'litellm.proxy.management.teams.access'
+189344 INFO: Analyzing hidden import 'litellm.proxy.mcp_tools'
+189346 INFO: Analyzing hidden import 'litellm.proxy.openai_evals_endpoints'
+189364 INFO: Analyzing hidden import 'litellm.proxy.policy_engine.policy_endpoints'
+189385 INFO: Analyzing hidden import 'litellm.proxy.policy_engine.policy_resolve_endpoints'
+189398 INFO: Analyzing hidden import 'litellm.proxy.post_call_rules'
+189400 INFO: Analyzing hidden import 'litellm.proxy.prisma_migration'
+189402 INFO: Analyzing hidden import 'litellm.proxy.read_model_list'
+189403 INFO: Analyzing hidden import 'litellm.proxy.realtime_endpoints'
+189404 INFO: Analyzing hidden import 'litellm.proxy.realtime_endpoints.endpoints'
+189421 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator'
+189424 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.analytics'
+189461 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.estimator'
+189515 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.github_observed'
+189523 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.oauth'
+189554 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_analytics'
+189562 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_sync'
+189601 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_workspace'
+189609 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.sample'
+189612 INFO: Analyzing hidden import 'litellm.proxy.search_endpoints.search_tool_management'
+189795 INFO: Analyzing hidden import 'litellm.proxy.vector_store_files_endpoints'
+189796 INFO: Analyzing hidden import 'litellm.proxy.vector_store_files_endpoints.endpoints'
+189820 INFO: Analyzing hidden import 'keyring.backends.chainer'
+189823 INFO: Analyzing hidden import 'keyring.core.get_password'
+189823 ERROR: Hidden import 'keyring.core.get_password' not found
+189823 INFO: Analyzing hidden import 'keyring.core.set_password'
+189823 ERROR: Hidden import 'keyring.core.set_password' not found
+189823 INFO: Analyzing hidden import 'keyring.core.delete_password'
+189823 ERROR: Hidden import 'keyring.core.delete_password' not found
+189823 INFO: Analyzing hidden import 'keyring.core.get_credential'
+189823 ERROR: Hidden import 'keyring.core.get_credential' not found
+189823 INFO: Processing module hooks (post-graph stage)...
+190281 INFO: Processing standard module hook 'hook-pytest.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+190787 INFO: Processing standard module hook 'hook-py.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+192730 WARNING: Hidden import "psycopg_binary._uuid" not found!
+192731 WARNING: Hidden import "pycparser.lextab" not found!
+192731 WARNING: Hidden import "pycparser.yacctab" not found!
+193286 INFO: Processing pre-safe-import-module hook 'hook-win32com.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\pre_safe_import_module'
+193418 INFO: Processing standard module hook 'hook-win32com.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+196714 INFO: Processing standard module hook 'hook-tzdata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+198062 INFO: Performing binary vs. data reclassification (3854 entries)
+198707 INFO: Looking for ctypes DLLs
+198879 INFO: Analyzing run-time hooks ...
+198930 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198933 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198936 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198938 INFO: Including run-time hook 'pyi_rth_pythoncom.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+198940 INFO: Including run-time hook 'pyi_rth_pywintypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+198942 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+198945 INFO: Including run-time hook 'pyi_rth_pkgres.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198950 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198952 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+198955 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+198958 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+199451 INFO: Creating base_library.zip...
+199501 INFO: Looking for dynamic libraries
+220750 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\AI-Router\\.venv\\Lib\\site-packages\\shiboken6', 'C:\\AI-Router\\.venv\\lib\\site-packages\\numpy.libs', 'C:\\AI-Router\\.venv\\lib\\site-packages\\psycopg_binary.libs', 'C:\\AI-Router\\.venv\\lib\\site-packages\\psycopg_binary.libs']
+220750 INFO: Extra DLL search directories (PATH): ['C:\\AI-Router\\.venv\\Lib\\site-packages\\PySide6']
+225611 INFO: Warnings written to C:\AI-Router\build\router\warn-router.txt
+227052 INFO: Graph cross-reference written to C:\AI-Router\build\router\xref-router.html
+227479 INFO: checking PYZ
+227479 INFO: Building PYZ because PYZ-00.toc is non existent
+227480 INFO: Building PYZ (ZlibArchive) C:\AI-Router\build\router\PYZ-00.pyz
+231744 INFO: Building PYZ (ZlibArchive) C:\AI-Router\build\router\PYZ-00.pyz completed successfully.
+231976 INFO: checking PKG
+231977 INFO: Building PKG because PKG-00.toc is non existent
+231977 INFO: Building PKG (CArchive) SelfCharmRouter.pkg
+232043 INFO: Building PKG (CArchive) SelfCharmRouter.pkg completed successfully.
+232045 INFO: Bootloader C:\AI-Router\.venv\lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+232045 INFO: checking EXE
+232045 INFO: Building EXE because EXE-00.toc is non existent
+232045 INFO: Building EXE from EXE-00.toc
+232045 INFO: Copying bootloader EXE to C:\AI-Router\dist\SelfCharmRouter.exe
+232050 INFO: Copying icon to EXE
+232055 INFO: Copying 0 resources to EXE
+232055 INFO: Embedding manifest in EXE
+232058 INFO: Appending PKG archive to EXE
+232093 INFO: Fixing EXE headers
+232320 INFO: Building EXE from EXE-00.toc completed successfully.
+232371 INFO: checking COLLECT
+232371 INFO: Building COLLECT because COLLECT-00.toc is non existent
+232371 INFO: Removing dir C:\AI-Router\dist\SelfCharmRouter
+233815 INFO: Building COLLECT COLLECT-00.toc
+241666 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+241799 INFO: Module search paths (PYTHONPATH):
+['C:\\AI-Router',
+ 'C:\\Program Files\\Python310\\python310.zip',
+ 'C:\\Program Files\\Python310\\DLLs',
+ 'C:\\Program Files\\Python310\\lib',
+ 'C:\\Program Files\\Python310',
+ 'C:\\AI-Router\\.venv',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\win32',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\win32\\lib',
+ 'C:\\AI-Router\\.venv\\lib\\site-packages\\pythonwin',
+ 'C:\\AI-Router',
+ 'C:\\AI-Router']
+242379 INFO: Appending 'datas' from .spec
+242565 INFO: checking Analysis
+242566 INFO: Building Analysis because Analysis-01.toc is non existent
+242566 INFO: Looking for Python shared library...
+242566 INFO: Using Python shared library: C:\Program Files\Python310\python310.dll
+242566 INFO: Running Analysis Analysis-01.toc
+242566 INFO: Target bytecode optimization level: 0
+242566 INFO: Initializing module dependency graph...
+242566 INFO: Initializing module graph hook caches...
+242592 INFO: Analyzing modules for base_library.zip ...
+243979 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+244654 INFO: Processing standard module hook 'hook-math.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+246020 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+247909 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+248282 INFO: Analyzing C:\AI-Router\app\proxy_entry.py
+248388 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+248589 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+248959 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+249147 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+249692 INFO: Processing standard module hook 'hook-pydantic.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+250252 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+250884 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+250904 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+251030 INFO: Processing standard module hook 'hook-rich.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+251601 INFO: Processing standard module hook 'hook-pygments.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+254037 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+255156 INFO: Processing standard module hook 'hook-certifi.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+255184 INFO: Processing standard module hook 'hook-anyio.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+257510 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+258184 INFO: Processing standard module hook 'hook-dns.rdata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+258936 INFO: Processing standard module hook 'hook-pythoncom.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+259051 INFO: Processing standard module hook 'hook-pywintypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+260012 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+260018 INFO: Processing standard module hook 'hook-backports.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+260961 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+260983 INFO: Processing standard module hook 'hook-importlib_metadata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+261007 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+261479 INFO: Processing standard module hook 'hook-urllib3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+262095 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+262219 INFO: Processing standard module hook 'hook-cryptography.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+263323 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+267736 INFO: Processing standard module hook 'hook-websockets.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+270206 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+276350 INFO: Processing standard module hook 'hook-botocore.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+280981 INFO: Processing standard module hook 'hook-dateutil.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+281091 INFO: Processing pre-safe-import-module hook 'hook-six.moves.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+281785 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+284858 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+285370 INFO: Processing standard module hook 'hook-uvicorn.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+287564 INFO: Processing standard module hook 'hook-jsonschema.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+287758 INFO: Processing standard module hook 'hook-jsonschema_specifications.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+287804 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+288104 INFO: Processing standard module hook 'hook-regex.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+290455 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+294827 INFO: Processing standard module hook 'hook-jinja2.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+295956 INFO: Processing standard module hook 'hook-boto3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+300071 INFO: Processing standard module hook 'hook-pkg_resources.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+305108 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+310373 INFO: Processing standard module hook 'hook-psycopg_binary.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+313298 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+313863 INFO: Processing standard module hook 'hook-soundfile.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+317033 INFO: Processing standard module hook 'hook-apscheduler.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+317775 INFO: Processing standard module hook 'hook-fsspec.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+322056 INFO: Processing standard module hook 'hook-orjson.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+329801 INFO: Processing standard module hook 'hook-nacl.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+339347 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+347153 INFO: Processing standard module hook 'hook-keyring.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+347802 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+347804 INFO: Processing pre-safe-import-module hook 'hook-jaraco.context.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+347813 INFO: Processing pre-safe-import-module hook 'hook-backports.tarfile.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+347893 INFO: Processing pre-safe-import-module hook 'hook-jaraco.functools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+347902 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+349416 INFO: Analyzing hidden import 'uvicorn.loops.auto'
+349420 INFO: Analyzing hidden import 'uvicorn.protocols.http.auto'
+349422 INFO: Analyzing hidden import 'uvicorn.protocols.websockets.auto'
+349423 INFO: Analyzing hidden import 'uvicorn.lifespan.on'
+349430 INFO: Analyzing hidden import 'litellm.llms.custom_httpx.anthropic'
+349431 ERROR: Hidden import 'litellm.llms.custom_httpx.anthropic' not found
+349431 INFO: Analyzing hidden import 'keyring.backends.Windows'
+349446 INFO: Processing standard module hook 'hook-win32ctypes.core.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+350913 INFO: Processing standard module hook 'hook-pycparser.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+351044 INFO: Processing standard module hook 'hook-setuptools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+351050 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+351051 INFO: Processing pre-find-module-path hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+351053 INFO: Processing standard module hook 'hook-distutils.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+351109 INFO: Processing standard module hook 'hook-distutils.util.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+351142 INFO: Processing standard module hook 'hook-_osx_support.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+351556 INFO: Analyzing hidden import 'win32ctypes.pywintypes'
+351557 INFO: Analyzing hidden import 'litellm.proxy.a2a.endpoints'
+351562 INFO: Analyzing hidden import 'litellm.proxy.a2a.version_convert'
+351574 INFO: Analyzing hidden import 'litellm.proxy.client'
+351621 INFO: Analyzing hidden import 'litellm.proxy.client.cli'
+352155 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands._cli_context'
+352158 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.autoroute'
+352159 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.autoroute.commands'
+352526 INFO: Processing standard module hook 'hook-wcwidth.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+353718 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+354119 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.chat'
+354140 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.codex_settings'
+354728 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.configure'
+354763 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.credentials'
+354771 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.debug'
+354786 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.encryption'
+354790 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.http'
+354794 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.keys'
+354807 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.model_groups'
+354811 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.models'
+354826 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.teams'
+354835 INFO: Analyzing hidden import 'litellm.proxy.client.cli.commands.users'
+354839 INFO: Analyzing hidden import 'litellm.proxy.collector'
+354846 INFO: Analyzing hidden import 'litellm.proxy.compliance_checks'
+354857 INFO: Analyzing hidden import 'litellm.proxy.custom_auth_auto'
+354860 INFO: Analyzing hidden import 'litellm.proxy.custom_prompt_management'
+354862 INFO: Analyzing hidden import 'litellm.proxy.custom_sso'
+354864 INFO: Analyzing hidden import 'litellm.proxy.custom_validate'
+354865 INFO: Analyzing hidden import 'litellm.proxy.decisions_endpoints'
+354866 INFO: Analyzing hidden import 'litellm.proxy.decisions_endpoints.endpoints'
+354875 INFO: Analyzing hidden import 'litellm.proxy.lambda'
+354877 INFO: Analyzing hidden import 'litellm.proxy.management.teams.access'
+354879 INFO: Analyzing hidden import 'litellm.proxy.mcp_tools'
+354881 INFO: Analyzing hidden import 'litellm.proxy.openai_evals_endpoints'
+354897 INFO: Analyzing hidden import 'litellm.proxy.policy_engine.policy_endpoints'
+354918 INFO: Analyzing hidden import 'litellm.proxy.policy_engine.policy_resolve_endpoints'
+354932 INFO: Analyzing hidden import 'litellm.proxy.post_call_rules'
+354933 INFO: Analyzing hidden import 'litellm.proxy.prisma_migration'
+354935 INFO: Analyzing hidden import 'litellm.proxy.read_model_list'
+354937 INFO: Analyzing hidden import 'litellm.proxy.realtime_endpoints'
+354938 INFO: Analyzing hidden import 'litellm.proxy.realtime_endpoints.endpoints'
+354955 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator'
+354956 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.analytics'
+354994 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.estimator'
+355051 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.github_observed'
+355059 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.oauth'
+355091 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_analytics'
+355101 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_sync'
+355145 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.observed_workspace'
+355155 INFO: Analyzing hidden import 'litellm.proxy.roi_calculator.sample'
+355159 INFO: Analyzing hidden import 'litellm.proxy.search_endpoints.search_tool_management'
+355173 INFO: Analyzing hidden import 'litellm.proxy.vector_store_files_endpoints'
+355175 INFO: Analyzing hidden import 'litellm.proxy.vector_store_files_endpoints.endpoints'
+355199 INFO: Analyzing hidden import 'keyring.backends.chainer'
+355202 INFO: Analyzing hidden import 'keyring.core.get_password'
+355202 ERROR: Hidden import 'keyring.core.get_password' not found
+355203 INFO: Analyzing hidden import 'keyring.core.set_password'
+355203 ERROR: Hidden import 'keyring.core.set_password' not found
+355203 INFO: Analyzing hidden import 'keyring.core.delete_password'
+355203 ERROR: Hidden import 'keyring.core.delete_password' not found
+355203 INFO: Analyzing hidden import 'keyring.core.get_credential'
+355203 ERROR: Hidden import 'keyring.core.get_credential' not found
+355203 INFO: Processing module hooks (post-graph stage)...
+355672 INFO: Processing standard module hook 'hook-pytest.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+356215 INFO: Processing standard module hook 'hook-py.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+358191 WARNING: Hidden import "psycopg_binary._uuid" not found!
+358192 WARNING: Hidden import "pycparser.lextab" not found!
+358192 WARNING: Hidden import "pycparser.yacctab" not found!
+358507 INFO: Processing pre-safe-import-module hook 'hook-win32com.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\pre_safe_import_module'
+358643 INFO: Processing standard module hook 'hook-win32com.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+362595 INFO: Processing standard module hook 'hook-tzdata.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+363824 INFO: Performing binary vs. data reclassification (3719 entries)
+364396 INFO: Looking for ctypes DLLs
+364576 INFO: Analyzing run-time hooks ...
+364626 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+364631 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+364635 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+364637 INFO: Including run-time hook 'pyi_rth_pythoncom.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+364638 INFO: Including run-time hook 'pyi_rth_pywintypes.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+364641 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+364643 INFO: Including run-time hook 'pyi_rth_pkgres.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+364650 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'C:\\AI-Router\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+364972 INFO: Creating base_library.zip...
+365015 INFO: Looking for dynamic libraries
+382998 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\AI-Router\\.venv\\lib\\site-packages\\numpy.libs', 'C:\\AI-Router\\.venv\\lib\\site-packages\\psycopg_binary.libs', 'C:\\AI-Router\\.venv\\lib\\site-packages\\psycopg_binary.libs']
+382998 INFO: Extra DLL search directories (PATH): []
+385429 INFO: Warnings written to C:\AI-Router\build\router\warn-router.txt
+386891 INFO: Graph cross-reference written to C:\AI-Router\build\router\xref-router.html
+387297 INFO: checking PYZ
+387298 INFO: Building PYZ because PYZ-01.toc is non existent
+387298 INFO: Building PYZ (ZlibArchive) C:\AI-Router\build\router\PYZ-01.pyz
+391511 INFO: Building PYZ (ZlibArchive) C:\AI-Router\build\router\PYZ-01.pyz completed successfully.
+391720 INFO: checking PKG
+391720 INFO: Building PKG because PKG-01.toc is non existent
+391720 INFO: Building PKG (CArchive) SelfCharmRouterProxy.pkg
+391781 INFO: Building PKG (CArchive) SelfCharmRouterProxy.pkg completed successfully.
+391782 INFO: Bootloader C:\AI-Router\.venv\lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+391782 INFO: checking EXE
+391782 INFO: Building EXE because EXE-01.toc is non existent
+391782 INFO: Building EXE from EXE-01.toc
+391783 INFO: Copying bootloader EXE to C:\AI-Router\dist\SelfCharmRouterProxy.exe
+391792 INFO: Copying icon to EXE
+391795 INFO: Copying 0 resources to EXE
+391795 INFO: Embedding manifest in EXE
+391802 INFO: Appending PKG archive to EXE
+391853 INFO: Fixing EXE headers
+392480 INFO: Building EXE from EXE-01.toc completed successfully.
+392545 INFO: checking COLLECT
+392545 INFO: Building COLLECT because COLLECT-01.toc is non existent
+392545 INFO: Removing dir C:\AI-Router\dist\SelfCharmRouterProxy
+394374 INFO: Building COLLECT COLLECT-01.toc
+400631 INFO: Building COLLECT COLLECT-01.toc completed successfully.
+400735 INFO: Build complete! The results are available in: C:\AI-Router\dist
