@@ -10,7 +10,6 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 echo [1/3] Установка зависимостей...
-.venv\Scripts\python.exe scripts\verify_local_llama_wheel.py || exit /b 1
 .venv\Scripts\python.exe -m pip install -r requirements.txt || exit /b 1
 
 echo [2/3] Сборка SelfCharmRouter.exe...

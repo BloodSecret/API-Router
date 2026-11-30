@@ -14,14 +14,9 @@ from PyInstaller.utils.hooks import (
 import os
 
 ROOT = Path(os.getcwd())
-APP_ICON = ROOT / "иконка" / "API Router.ico"
-if not APP_ICON.is_file():
-    raise FileNotFoundError(f"Не найден значок приложения: {APP_ICON}")
 
 datas = collect_data_files("litellm")
 datas += collect_data_files("keyring")
-datas += collect_data_files("azure.identity")
-datas += [(str(APP_ICON), "assets")]
 hiddenimports = [
     "litellm",
     "litellm.proxy.proxy_server",
@@ -37,10 +32,6 @@ hiddenimports = [
     "win32ctypes.pywintypes",
 ]
 hiddenimports += collect_submodules("litellm.proxy")
-hiddenimports += collect_submodules("azure.identity")
-hiddenimports += collect_submodules("azure.core")
-hiddenimports += collect_submodules("msal")
-hiddenimports += collect_submodules("llama_cpp")
 hiddenimports += [
     "keyring.backends",
     "keyring.backends.Windows",
@@ -58,7 +49,6 @@ hiddenimports += [
 # shiboken6.abi3.dll обязана лежать рядом с pyside6.abi3.dll (в папке PySide6),
 # иначе Windows не находит её и QtCore падает с "не найдена указанная процедура".
 qt_binaries = []
-qt_binaries += collect_dynamic_libs("llama_cpp")
 for _entry in collect_dynamic_libs("shiboken6"):
     _src, _dest_dir = _entry[0], _entry[1]
     name = os.path.basename(_src)
@@ -156,7 +146,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=str(APP_ICON),
+    icon=str(ROOT / "assets" / "app.ico") if (ROOT / "assets" / "app.ico").exists() else None,
 )
 
 coll = COLLECT(
