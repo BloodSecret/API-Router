@@ -1,0 +1,87 @@
+# Local Telegram Admin Assistant — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking. No Git metadata exists in this workspace; back up existing files before modifying them.
+
+**Goal:** Fix the Router window chrome and add a local-only assistant that imports provider/model data from pasted posts or selected Telegram channels, resumes a full-history scan, and sends safe reports/links to the user's private output channel.
+
+**Architecture:** Keep the Python 3.10/PySide6 GUI, QWebChannel, SQLite registry, keyring, and separate LiteLLM Proxy. Run local inference and Telegram MTProto in background workers. Use a strict parser/validator around model output; extracted credentials go only to Windows Credential Manager, and all new sources stay disabled until user review. Telegram history cursor and deduplication metadata live in SQLite.
+
+**Tech Stack:** Existing Python 3.10, PySide6, PyInstaller, SQLite and keyring; proposed local inference is Qwen2.5-1.5B-Instruct GGUF Q4_K_M with `llama-cpp-python` CPU wheel, and Telegram user-client is Telethon MTProto. Both require frozen-build verification before release.
+
+**Spec:** User-approved behavior in this conversation. Telegram post text must never be sent to cloud inference. Telegram account session, API credentials and provider API keys stay in Windows Credential Manager. Public posts/links and masked identifiers may be reported to the private output channel; raw provider keys and the Router master key are never posted.
+
+## Global Constraints
+
+- Bind application API to loopback; retain LiteLLM Proxy as its own process.
+- The spare Telegram account is used only for explicitly selected source channels and the configured private destination channel.
+- Scan existing channel history oldest-to-newest, checkpoint each completed message, deduplicate by `(channel_id, message_id)`, honor `FloodWait`, and resume after restart.
+- Do not persist raw post text, API secrets, login codes, 2FA passwords, API hashes or Telegram StringSession in SQLite, JSON/YAML, logs, or JavaScript.
+- Stage 1 imports remain disabled until reviewed by the user; no automatic paid/provider test requests.
+- The local assistant may learn non-secret corrections, but must not rewrite or execute application code. Parser/schema changes ship with app updates.
+- All long-running inference, Telegram, network and model-download work runs off the GUI thread.
+- Back up every modified source/config file and existing EXE. Rebuild and update the desktop app only after verification.
+
+## Review Focus
+
+1. Model output invents or misattributes a key/model/link — every imported field must cite source text and pass deterministic validation; uncertain items remain drafts.
+2. A Telegram session/key leaks through logs, QWebChannel, databases or report messages — test all boundaries with canary secrets.
+3. A long initial scan is interrupted or rate-limited — test durable cursors, idempotency and flood-wait resume.
+4. GUI blocks during model download, inference or Telegram history scan — test Qt remains responsive and cancellation works.
+5. The native drag area overlaps window controls or fails when maximized — test titlebar hit regions and native move fallback.
+
+## Tasks
+
+### Task 1: Repair window move and app icon
+
+**Files:** `app/ui/web_window.py`, `router_onefile.spec`, `router.spec`, `tests/test_window_chrome.py`.
+
+- [ ] Write failing tests for titlebar drag hit-testing, native move fallback, and resolving the provided `иконка/API Router.ico` in source and frozen layouts.
+- [ ] Make a titlebar drag begin a native Windows move reliably, while excluding minimize/maximize/close controls.
+- [ ] Set the Qt application/window icon and embed the existing `.ico` in both PyInstaller specs.
+- [ ] Run focused UI tests; later verify rebuilt EXE icon, window dragging, maximize/restore, and desktop shortcut.
+
+### Task 2: Local assistant runtime and extraction schema
+
+**Files:** new `app/core/assistant/` modules, `requirements.txt`, PyInstaller spec, tests for model adapter/extraction.
+
+- [ ] Pin Qwen2.5-1.5B-Instruct GGUF Q4_K_M from `Qwen/Qwen2.5-1.5B-Instruct-GGUF`, revision `91cad51170dc346986eccefdc2dd33a9da36ead9`; expected size `1,117,320,736` bytes and LFS SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` (the separate Hugging Face Xet hash is `6ca5463cf24c16cd56d7ad7461524d813b07b3f29889b2fbdbb8286a7e97a14a`). Use the Apache-2.0 model and verify the exact file hash after download. Candidate CPU wheel: `llama-cpp-python==0.3.38`, Windows x64 wheel SHA-256 `8c6a06b7128cd9dff06e9c3d918e6a7a7f95b39554a1bec12e84537df9a4bdf4`.
+- [ ] Download model/runtime only into `%LOCALAPPDATA%\APIRouter\runtime\<version>` with integrity verification; never bundle post text to a hosted service. Keep the ~1.12 GB model outside the EXE.
+- [ ] Define typed candidate schema for provider, adapter/protocol, base URL, model IDs, credential, registration URLs, confidence and evidence excerpts.
+- [ ] Add deterministic validation/redaction; never accept model-generated values without evidence in the source post.
+- [ ] Keep correction preferences local and non-secret; version them and migrate with app releases rather than self-modifying executable code.
+
+### Task 3: Stage 1 pasted-post import
+
+**Files:** assistant import service, SQLite migration/repository, `app/ui/web_bridge.py`, `app/web/app.js`, GUI tests.
+
+- [ ] Add a local paste/import screen; send only the pasted text to the local model worker.
+- [ ] Extract candidates, save secret material only to keyring, create provider/credential/model drafts as disabled, and return a redacted report.
+- [ ] Support review, correction, reject, and commit; rejected temporary credentials are deleted from keyring.
+- [ ] Test valid/ambiguous/malformed posts, duplicate keys, categories, keyring-only persistence, secret-free logs/UI, and cancellation.
+
+### Task 4: Stage 2 Telegram user-client ingestion
+
+**Files:** new Telegram worker/client and storage, UI bridge/page, requirements/spec, Telegram tests.
+
+- [ ] Use the research-approved Telethon-compatible MTProto integration with one dedicated Qt thread and its own asyncio loop.
+- [ ] Add first-run sign-in prompts for API ID/hash, phone, login code and optional 2FA; persist only API hash/session in keyring, never codes/passwords.
+- [ ] Let the user select source channel(s) and the private destination channel. Scan full history oldest-to-newest, then monitor new posts.
+- [ ] Persist progress/deduplication cursor, recover after interruption, honor Telegram `FloodWait`, and provide pause/resume/cancel/progress.
+- [ ] Run each post through the same local extraction and disabled-draft review path as Stage 1.
+- [ ] Send source-post and registration URLs plus provider/model summary and masked key status to the private channel. Never send raw API keys or Router master key.
+- [ ] Test mocked MTProto history, duplicate posts, resume, flood waits, logout/revocation, posting permissions, and canary-secret redaction.
+
+### Task 5: Build, delivery and end-to-end verification
+
+**Files:** tests, docs, `dist/APIRouter.exe`, desktop application copy.
+
+- [ ] Run full pytest, `pip check`, Python compile, Node syntax check, and local model inference smoke.
+- [ ] Verify window drag/icon, Stage 1 import/review, Stage 2 history scan/resume/link posting, keyring-only secrets and GUI responsiveness.
+- [ ] Build the one-file EXE, smoke-test frozen GUI/Proxy/model runtime, back up and replace the desktop EXE and verify matching hashes.
+- [ ] Document model download size/license, Telegram API ID/hash setup, account/session risks, and remaining limits.
+
+## Known Boundaries
+
+- This is not a literal distillation of the hosted assistant's private model weights. It is a task-specific local model plus deterministic validation and user corrections.
+- Telegram may deny access to unavailable/deleted/protected messages or impose FloodWait; scans must pause and resume rather than bypass limits.
+- A local model can still misunderstand posts; imports are drafts, uncertain values require user review, and no provider request is sent automatically.

@@ -1,0 +1,32 @@
+# OAuth в API Router: границы и статус
+
+## Что уже подтверждено
+
+- У Router есть собственный локальный master key для OpenCodex. Это ключ доступа к Router, а не OAuth credential upstream-провайдера.
+- OpenCodex 2.100.10 хранит собственные provider auth modes и обновляет OAuth tokens в своём runtime. Эти токены автоматически не передаются при вызове OpenAI-compatible Custom provider.
+- OpenCodex Custom provider посылает в Router Chat Completions с локальным Router key. Router обязан отдельно владеть и обслуживать upstream credential.
+- OAuth нельзя включить одной общей настройкой для произвольного Base URL. Authorization URL, client registration, scopes, token exchange, refresh и правила использования задаются каждым провайдером отдельно.
+
+## Политика реализации
+
+1. API keys остаются универсальным способом подключения поддерживаемых LiteLLM adapters.
+2. В Router добавляются только официально документированные OAuth flows, которые дают токен для соответствующего API и допускают использование через внешний локальный proxy.
+3. Не копируем private sessions/cookies/token caches из OpenCodex, Codex CLI, Claude Code или других клиентов; не обращаемся к undocumented endpoints.
+4. Не реализуем OAuth-потоки для подписок, если провайдер запрещает или ограничивает сторонний proxy. В частности, OpenCodex v2.100.10 provider guide предупреждает о возможных ограничениях аккаунта Anthropic/Claude при проксировании трафика. См. [официальное руководство OpenCodex](https://github.com/lidge-jun/opencodex/blob/v2.100.10/docs-site/src/content/docs/guides/providers.md).
+5. OAuth refresh/access tokens, если конкретный flow будет реализован, хранятся только в Windows Credential Manager; OpenCodex получает только локальный ключ Router.
+
+## Статус
+
+**OAuth пока не реализован.** OpenCodex OAuth credentials нельзя считать credentials для API Router. Поддержка будет добавляться отдельно, для каждого проверенного и допустимого API flow; если такого flow нет, остаётся API key.
+
+## Кандидаты для отдельной проверки
+
+| Вариант | Что известно | Решение для Router |
+|---|---|---|
+| OpenAI Platform API | Стандартный путь — API key. Режим ChatGPT/Codex passthrough в OpenCodex пересылает входные заголовки самого OpenCodex, а не создаёт универсальный Router token. | API key. Не копировать сессию OpenCodex. |
+| Anthropic/Claude account OAuth | OpenCodex поддерживает собственный OAuth-адаптер, но предупреждает о риске ограничений аккаунта при стороннем proxy. | Не проксировать subscription token. Использовать API key только согласно условиям Anthropic. |
+| Azure OpenAI / Microsoft Entra | LiteLLM документирует Azure AD token refresh через `DefaultAzureCredential` / `ClientSecretCredential`. | Кандидат для отдельной интеграции: проверяется хранение client secret в keyring и перезапрос access token до истечения. |
+| Google Vertex AI | LiteLLM документирует Application Default Credentials (включая `gcloud auth application-default login`) и service accounts. | Кандидат, но стандартный ADC хранит credential вне Windows Credential Manager; сначала нужен keyring-совместимый способ хранения/refresh. |
+| OAuth-провайдеры OpenCodex (Copilot, Cursor, Kiro, Antigravity и др.) | Это provider-specific OAuth внутри OpenCodex; доступность такого flow не означает право использовать токен во внешнем Router. | Не переносить token/session автоматически. Проверять публичную API OAuth документацию и условия каждого провайдера отдельно. |
+
+Источники: [OpenCodex v2.100.10 provider guide](https://github.com/lidge-jun/opencodex/blob/v2.100.10/docs-site/src/content/docs/guides/providers.md), [LiteLLM Azure auth](https://docs.litellm.ai/docs/providers/azure/), [LiteLLM Vertex auth](https://docs.litellm.ai/docs/providers/vertex).

@@ -1,0 +1,157 @@
+# Router Agent and Model Ratings Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+> **Состояние на 2026-11-28:** сверять текущий код до дальнейшей реализации. Несколько изменений могли появиться после предыдущей фиксации. Статус отражает проверяемые исходники и тесты, а не обещание выпуска.
+
+**Цель:** развивать существующий API Router: агент управления на выбранной модели Router и evidence-based рейтинг моделей без тестовых вызовов к моделям.
+
+**Архитектура:** использовать существующий `RouterController` и `ModelRegistry` в активной SQLite, публичные benchmark feeds через отдельный refresh service, вычисление score из локальных evidence и ограниченный tool agent через loopback LiteLLM Proxy. Существующие PySide6/WebEngine/WebChannel и отдельный процесс Proxy сохраняются.
+
+**Стек:** Python 3.10+, PySide6, SQLite, QWebChannel, LiteLLM Proxy, keyring/Windows Credential Manager, pytest, PyInstaller.
+
+**Спецификация:** `docs/superpowers/specs/2026-11-27-router-agent-and-model-ratings-design.md`
+
+## Общие ограничения
+
+- Единственная рабочая БД: `RouterController.get_registry()` → `self.root / "database" / "router.db"`; не создавать параллельное хранилище рейтинга.
+- Схема `ModelRegistry.SCHEMA_VERSION = 9`, additive migration и backup `.pre-migration-*.bak`.
+- Все обнаруженные модели остаются видны без оценки; score отсутствует как `None`, а не ноль.
+- Benchmark refresh — только allowlisted HTTPS GET; никаких chat/completion вызовов для измерения качества.
+- Секреты остаются в keyring; никакие секреты не выдаются JS/LLM context/SQLite/обычным логам.
+- Agent tools — только типизированные Router-действия; никаких shell, произвольного Python, файлового доступа или произвольной навигации.
+- Долгие операции выполняются вне GUI-потока; LiteLLM Proxy остаётся отдельным процессом.
+
+## Review Focus
+
+1. Полнота coverage и отсутствие выдуманных benchmark результатов — математика и формулы должны быть согласованы, тесты в `tests/test_rating_math.py`.
+2. Конкурентные изменения/неполные ответы источника не должны заменять свежий cache — `tests/test_rating_refresh.py`.
+3. Новая модель либо новое имя в benchmark cohort не должно менять score только случайно/из-за неуверенного mapping — `tests/test_rating_catalog.py`.
+4. Секреты не должны уходить в prompt/tool/result/log — `tests/test_router_agent.py`, `tests/test_rating_registry.py`.
+5. Состояние UI/окна при live refresh должно быть проверено на реальном Windows запуске, не только статическими GUI assertions — `tests/test_router_agent_gui.py`, `tests/test_window_chrome.py` плюс пока незапущенный desktop smoke test.
+
+## File Map
+
+- `app/core/registry.py` — существующая SQLite схема, миграции, CRUD/история.
+- `app/core/controller.py` — текущая точка открытия Registry и бизнес-операции Router.
+- `app/core/ratings/sources.py` — descriptors, allowlist и parsers.
+- `app/core/ratings/service.py` — HTTP GET/cache/refresh orchestration.
+- `app/core/ratings/scoring.py`, `app/core/ratings/catalog.py` — score mathematics, evidence mapping, snapshots.
+- `app/core/agent/router_agent.py` — prompt, tool schemas, orchestration и verification.
+- `app/ui/web_bridge.py`, `app/web/app.js`, `app/web/style.css` — QWebChannel surface и GUI integration.
+- `tests/test_rating_*.py`, `tests/test_router_agent*.py`, `tests/test_web_bridge.py`, `tests/test_window_chrome.py` — focused automated coverage.
+
+---
+
+## Сводный статус на 2026-11-28
+
+| Этап | Состояние | Проверяемые факты |
+|---|---|---|
+| 1. SQLite Registry и миграция | Реализован | schema v9, старые таблицы сохранены, pre-migration backup; `tests/test_rating_migrations.py`, `tests/test_rating_registry.py` |
+| 2. Источники benchmark | Реализован для поддержанных feeds | Парсеры и статусы источников в `app/core/ratings/sources.py`; `tests/test_rating_sources.py` |
+| 3. Рейтинг/математика | Код реализован, соответствие точной спецификации частичное | `scoring.py`, `catalog.py`; ограничения coverage и композиции описаны в spec, см. открытые задачи ниже |
+| 4. Кэш и refresh | Реализован | `app/core/ratings/service.py`, bridge/background schedule; `tests/test_rating_refresh.py` |
+| 5. Каталог моделей | Реализован основной поток | Registry snapshot и UI включают неоценённые модели, source IDs и ручные действия; `tests/test_rating_catalog.py`, UI contract tests |
+| 6. Agent service/tools | Реализован ограниченный поток | `app/core/agent/router_agent.py`; allowlist включает `update_credential` и `update_source_model_id`; `tests/test_router_agent.py` |
+| 7. Навигация и composer | Реализован основной поток | `app/web/app.js`, `app/web/style.css`, `app/ui/web_bridge.py`; GUI/window contract tests |
+| 8. Полный release/EXE validation | Не завершён/не проверялся в этой задаче | Нужны полный suite, сборка и запуск собранного EXE; данные и Desktop EXE не менялись |
+
+**Последний выполненный целевой прогон:**
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests\test_rating_math.py tests\test_rating_sources.py tests\test_rating_refresh.py tests\test_rating_catalog.py tests\test_rating_migrations.py tests\test_rating_registry.py tests\test_rating_telemetry.py tests\test_router_agent.py tests\test_router_agent_gui.py tests\test_web_bridge.py tests\test_window_chrome.py -q
+```
+
+Результат: **149 passed**. Этот прогон не является запуском полного набора `tests/`, GUI smoke test или EXE smoke test. `node --check`, `compileall`, `pip check`, PyInstaller build и тест EXE не запускались в рамках текущей документальной проверки. Модельные API не вызывались.
+
+---
+
+### Этап 1: безопасно расширить существующий Registry — выполнен
+
+**Файлы:** `app/core/registry.py`, `app/core/controller.py`; тесты `tests/test_rating_migrations.py`, `tests/test_rating_registry.py`, `tests/test_registry.py`.
+
+- [x] `RouterController.get_registry()` остаётся единственным live entry point; DB путь `self.root/database/router.db`.
+- [x] Схема v9 добавляет benchmark state/snapshots/observations, mappings, local notes, telemetry, rating history и predecessor relations.
+- [x] Перед migration существующей SQLite создаётся `.pre-migration-*.bak`; старые рейтинги сохраняются в legacy history, совместимые coding/reasoning — как local notes.
+- [x] Тесты migration/registry входят в целевой прогон (**149 passed** суммарно для списка выше).
+
+### Этап 2: публичные benchmark feeds — выполнен с ограниченным охватом
+
+**Файлы:** `app/core/ratings/sources.py`; тест `tests/test_rating_sources.py`.
+
+- [x] Парсеры для Arena HF dataset-server, SWE-bench JSON, Aider YAML, LiveBench judgment rows, LiveCodeBench official JSON, BFCL CSV.
+- [x] Artificial Analysis отображается `needs_access`; Terminal-Bench — `unsupported`; запрещённый/ненадёжный HTML scrape не добавлен.
+- [x] Парсеры сохраняют metric/unit/track/release/harness/date/provenance насколько исходный feed их предоставляет.
+- [x] Fixture parser tests прошли в целевом прогоне.
+- [ ] Источники `needs_access`/`unsupported` не обеспечивают фактическое обновление данных; это известное ограничение, а не готовая интеграция.
+
+### Этап 3: score, mapping и покрытия — частично закрыт
+
+**Файлы:** `app/core/ratings/scoring.py`, `app/core/ratings/catalog.py`; тесты `tests/test_rating_math.py`, `tests/test_rating_catalog.py`.
+
+- [x] Cohort separation по benchmark/release/track/metric/harness; `q` задан статически как authority × methodology × comparability.
+- [x] Mid-rank percentiles, направление метрики, пропущенные данные, 70/30 и preliminary +1 реализованы и имеют тесты.
+- [x] Exact ID mapping auto-confirmed; normalized-name mapping остаётся suggestion; unmapped публичные модели участвуют как benchmark-only ranking peers.
+- [ ] Изменить/согласовать coverage: текущий external denominator включает только загруженные cohort, а не все настроенные применимые источники/метрики; текущее значение может завышать полноту.
+- [ ] Согласовать total с trait values: `total` рассчитывается из отдельных `external_total` и `local_total`, тогда как trait score отдельно смешивает 70/30 при наличии обеих сторон. Сейчас эти значения могут не агрегироваться обратно в общий score.
+- [ ] Определить, что означает статус `full`: сейчас это external coverage≈1 плюс наличие local trait weights со всей суммой 1; не обязательно подтверждены обе составляющие для каждого trait.
+- [ ] Добавить/зафиксировать округление до одного десятичного знака в едином контракте; scoring core сохраняет float, UI форматирует.
+- [ ] Проверить edge cases предшественника: saved `same_class_confirmed` передаётся как `same_class=True`, а predecessor score читается из текущего model row; повторный пересчёт и устаревшее значение требуют отдельной проверки.
+
+### Этап 4: cache-aware refresh и пересчёты — реализован, incremental boundary требует уточнения
+
+**Файлы:** `app/core/ratings/service.py`, `app/ui/web_bridge.py`; тест `tests/test_rating_refresh.py`.
+
+- [x] Условные GET с ETag/Last-Modified, source-specific due intervals, timeout, cancellation, pagination, сохранение предыдущего cache при ошибке/неполном feed.
+- [x] Интервалы в текущем коде: 24 часа для Arena/SWE-bench/Aider/LiveBench/Artificial Analysis; 7 дней для LiveCodeBench/BFCL/Terminal-Bench.
+- [x] Обычный scheduled refresh использует due-check, изменение fingerprint инициирует score recomputation.
+- [x] При добавлении Router-модели вызывается пересчёт каталога; выбранный пересчёт сохраняет fingerprint/version/history.
+- [ ] Проверить матрицу зависимостей для changed cohort/mapping/predecessor: bridge выбирает модели по подтверждённым mappings изменившегося source; отдельный dependency index отсутствует.
+- [ ] Не переписывать history при полностью неизменившемся fingerprint; контракт уникальности `(model_id, algorithm_version, input_fingerprint)` есть, но дальнейший вызов/эффект проверить на фактической БД.
+
+### Этап 5: каталог всех моделей и корректировка связи — основной функционал реализован
+
+**Файлы:** `app/core/registry.py`, `app/ui/web_bridge.py`, `app/web/app.js`, `app/web/style.css`; тесты `tests/test_rating_catalog.py`, `tests/test_router_agent_gui.py`, `tests/test_web_bridge.py`.
+
+- [x] Registry snapshot включает все `list_models(include_inactive=True)`; UI не скрывает `rating=None` и располагает неопределённый score в конце.
+- [x] UI показывает provider/source IDs, статус оценки и доступные benchmark suggestions; контекстное меню открывает detail/rating panel.
+- [x] UI содержит ручное редактирование source Model ID, rename/alias, split/merge и ручную оценку.
+- [x] Неуверенное benchmark-name mapping остаётся предложением, не влияет на score до подтверждения.
+- [ ] Проверить полные provenance citations/raw-source drilldown и весь audit history в UI: snapshot сохраняет evidence, но интерфейс показывает только часть истории/сведений.
+- [ ] Добавить визуальный end-to-end проход; существующие GUI тесты проверяют статические/event contracts.
+
+### Этап 6: ограниченный агент — реализован; целевые agent tests прошли
+
+**Файлы:** `app/core/agent/router_agent.py`, `app/ui/web_bridge.py`; тест `tests/test_router_agent.py`.
+
+- [x] Bounded tool loop до 8 вызовов через выбранную модель loopback Proxy; readiness/startup, progress, cancellation, postcondition checks.
+- [x] Инструменты включают управление provider/credential, discovery, rename/alias, merge/split, match suggestion, источниками и local numeric notes.
+- [x] Добавлены `update_credential` (name/priority) и `update_source_model_id` (только заданный source); оба требуют прямого пользовательского запроса и проверки результата.
+- [x] Native secure prompt/keyring, redaction, отсутствие долговременной chat history; неподтверждённые tools/reasoning/vision capability закрыты.
+- [x] `tests/test_router_agent.py` прошёл отдельно (62 passed); все agent tests включены также в целевой общий прогон (149 passed).
+- [ ] Отдельный системный prompt сейчас Python-константа `SYSTEM_PROMPT`; версионируемого `instructions.md` как самостоятельного ресурса нет.
+- [ ] Провести security review полного набора tool payloads/error paths и реального GUI secure prompt; API ключи/платные запросы для такой проверки не использовать.
+
+### Этап 7: UI навигация, composer и оконные действия — реализовано на уровне contract tests
+
+**Файлы:** `app/web/index.html`, `app/web/app.js`, `app/web/style.css`, `app/ui/web_bridge.py`, `app/ui/window_chrome.py`, `app/ui/web_window.py`; тесты `tests/test_router_agent_gui.py`, `tests/test_window_chrome.py`.
+
+- [x] Основные вкладки: «Добавить модели», «Модели»; сохранены «Исключённые», «Журнал», «Настройки».
+- [x] Composer: выбор модели, reasoning selector, image picker с Vision gate, auto-grow/scroll, cancel/progress.
+- [x] Right-click model details, native window move/maximize wiring и icon/shortcut contract tests.
+- [x] Agent GUI, bridge, window tests включены в целевой прогон (**149 passed**).
+- [ ] Визуально проверить фокус, layout/resizing, flicker, системные hit regions и actual fullscreen/maximize на пользовательском Windows Desktop.
+
+### Этап 8: релизная проверка и Windows EXE — не выполнен в этом документальном проходе
+
+**Файлы/артефакты:** `router_onefile.spec`, `router.spec`, build scripts, `dist/APIRouter.exe`, Desktop app folder. Только перед реальной поставкой проверять/менять Desktop; пользовательские data/keyring не трогать.
+
+- [ ] Запустить `compileall`, `node --check app/web/app.js`, `pip check` и полный `pytest -q`; сохранить фактический вывод.
+- [ ] Собрать `cmd /c build_onefile.bat`; проверить зависимости Qt WebEngine, resources, keyring и отдельный Proxy process.
+- [ ] Запустить frozen EXE в изолированном профиле Windows и проверить startup/GUI/Proxy start-stop без вызова внешних model APIs.
+- [ ] Перед обновлением реального Desktop приложения создать backup старого EXE/shortcut; сверить SHA-256 собранного и установленного файла. Не менять активные данные без отдельной резервной копии.
+- [ ] Подтвердить, что рабочая база и keyring credentials переживают обновление и перезапуск; не удалять/переносить пользовательские данные автоматически.
+
+## Критерии закрытия
+
+Этап считается закрытым только после выполнения его обязательных тестов. Этап 3 остаётся частично открытым из-за расхождений точной математики; этап 8 открыт до полного suite, реальной сборки и frozen smoke test. Текущий документальный прогон не менял Python/UI, пользовательскую SQLite, keyring или Desktop application.

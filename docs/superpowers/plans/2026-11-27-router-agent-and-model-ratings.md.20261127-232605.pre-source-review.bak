@@ -1,0 +1,179 @@
+# Router Agent and Model Ratings Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Add a constrained Router-management agent and an evidence-based, cached model-rating catalog without losing existing app data or issuing model-test requests.
+
+**Architecture:** Extend the existing `ModelRegistry` in the active SQLite database; add pure rating math, allowlisted public-source adapters, cached background refresh, and snapshots. The agent uses the user-selected tool-capable Router model and a strict allowlist of Router operations. Existing PySide6/QWebEngine/WebChannel and separate LiteLLM Proxy remain.
+
+**Tech Stack:** Python 3.10+, PySide6, SQLite, existing `RouterController`/`ModelRegistry`, QWebChannel, LiteLLM Proxy, Windows Credential Manager/keyring, pytest, PyInstaller.
+
+**Spec:** `docs/superpowers/specs/2026-11-27-router-agent-and-model-ratings-design.md`
+
+## Global Constraints
+
+- Keep using `%LOCALAPPDATA%\APIRouter\database\router.db`; do not create a second model/rating database.
+- Current `ModelRegistry.SCHEMA_VERSION` is 8; migrations are additive and use the existing `.pre-migration-*.bak` backup mechanism.
+- Display every discovered `model_source`, including those without ratings; unrated models show `Не оценена`, never disappear because a score is missing.
+- Public rating refresh performs GET/read-only retrieval only; never call chat/completion endpoints as a test and never spend model API credits for evaluation.
+- Preserve raw metric, benchmark release, track, harness, dates, source provenance, notes, and score history; never combine incompatible cohorts or raw measurement units.
+- Secrets stay in keyring; redact secret-like content before model context, SQLite, JavaScript, and ordinary logs.
+- Agent tools are allowlisted Router operations only; no arbitrary shell, Python execution, filesystem access, or unrestricted web navigation.
+- Network, agent, image, and rating work runs outside the GUI thread; use existing worker patterns.
+- Keep existing LiteLLM Proxy as a separate process and preserve existing model/credential behavior.
+
+## Review Focus
+
+1. A new model with no benchmark data remains visible and unrated — tested in Tasks 1 and 5.
+2. Incompatible releases, tracks, metrics, or harnesses cannot affect one another's percentiles — tested in Tasks 2–3.
+3. A source timeout or changed HTML cannot erase its last successful cache — tested in Task 4.
+4. Migration preserves the live v8 data and does not create another DB path — tested in Task 1 on a copied fixture of the existing schema.
+5. Agent prompt injection, API-key leakage, unsupported tool/vision capability, and accidental model-test calls are rejected — tested in Tasks 6–7.
+
+## File Map
+
+- Modify `app/core/registry.py`: additive schema migration and CRUD/query APIs on the existing database.
+- Modify `app/core/controller.py` only where a new registry/service boundary is required; retain `root/database/router.db`.
+- Create `app/core/ratings/` for source descriptors/adapters, raw observation types, normalization/composition, and refresh orchestration.
+- Create `app/core/agent/` for versioned instructions, tool schemas/handlers, request orchestration, verification, and redaction boundaries.
+- Modify `app/ui/web_bridge.py` to dispatch agent and benchmark refresh jobs through `TaskRunner` and provide snapshots.
+- Modify `app/web/index.html`, `app/web/app.js`, and `app/web/style.css` for the two navigation sections, model catalogue and adaptive composer.
+- Modify `app/ui/window_chrome.py` and `app/ui/web_window.py` for title-bar double-click maximize/restore.
+- Add focused tests under `tests/` for migration, ratings, refresh, agent security, and GUI behavior.
+- Modify PyInstaller specs only if newly added modules/resources require explicit collection.
+
+---
+
+### Task 1: Extend the existing Registry database safely
+
+**Files:**
+- Modify: `app/core/registry.py`
+- Test: `tests/test_registry.py`
+- Test: `tests/test_rating_migrations.py`
+
+**Interfaces:**
+- Preserve `RouterController.get_registry() -> ModelRegistry` as the sole live database entry point.
+- Add Registry APIs for source state, benchmark observations, local assessment history, and score snapshots; keep them in `self.db_path`.
+
+- [ ] **Step 1: Write failing tests** for opening a copied v8 database at the same path, preserving provider/credential/model/alias/rating rows, creating an automatic pre-migration backup, and retaining an unrated discovered model.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_rating_migrations.py tests\test_registry.py -q`; confirm the new migration/API assertions fail before implementation.
+- [ ] **Step 3: Implement** the next additive `ModelRegistry` schema migration (v9+) for benchmark source cache/state, raw observations, redacted local notes, and immutable score snapshots/history. Do not add a second database or overwrite existing ratings.
+- [ ] **Step 4: Run** the same tests; verify the v8 fixture and current schema path survive unchanged except for additive structures.
+
+### Task 2: Define public benchmark sources and parse versioned observations
+
+**Files:**
+- Create: `app/core/ratings/sources.py`
+- Create: `app/core/ratings/observations.py`
+- Create: `app/core/ratings/fetchers/` adapters for Artificial Analysis, Arena, LiveBench, SWE-bench, Aider, LiveCodeBench, Terminal-Bench, and Berkeley Function Calling Leaderboard
+- Test: `tests/test_rating_sources.py`
+
+**Interfaces:**
+- Each fetcher returns validated `BenchmarkObservation` records with canonical model candidate, raw value/unit, benchmark/release, track/metric, harness/conditions, publication and retrieval timestamps, and provenance.
+- A source descriptor declares allowlisted host/path, metric direction, characteristic mapping, and versioned authority/methodology/comparability factors.
+
+- [ ] **Step 1: Write fixture tests** for one valid payload per source family, release/version capture, aliases, units, and malformed/changed markup handling.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_rating_sources.py -q`; confirm the adapters are absent and fixtures fail.
+- [ ] **Step 3: Implement** allowlisted public GET adapters using installed HTTP/HTML/JSON facilities; no login, submission, model completion, or user credential. Unknown schema returns an explicit source error and does not produce a score.
+- [ ] **Step 4: Run** the fixture tests offline; verify all parsers can be tested without network access.
+
+### Task 3: Implement the deterministic rating and coverage engine
+
+**Files:**
+- Create: `app/core/ratings/normalization.py`
+- Create: `app/core/ratings/scoring.py`
+- Test: `tests/test_rating_math.py`
+
+**Interfaces:**
+- `normalize_cohort(observations) -> normalized observations`; cohorts are keyed by benchmark ID, release, metric/track, model variant, and comparable harness.
+- `calculate_model_rating(model_id, observations, local_evidence, algorithm_version) -> RatingSnapshot`.
+
+- [ ] **Step 1: Write failing tests** for the approved formula: mid-rank percentiles (`N>=2`), ties, higher/lower-is-better, `N<2`, evidence factor `q=authority*methodology*comparability`, weighted characteristic average, missing characteristics, coverage, external/local blend, partial status, and +1 predecessor-only placeholder. Also pin local telemetry math: speed percentile only after 10 comparable real user calls; stability success-rate and explicit feedback; note/telemetry blend 50/50 where both exist.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_rating_math.py -q`; confirm the missing scoring functions cause expected failures.
+- [ ] **Step 3: Implement** score aggregation without substituting zero or guessed values for absent data. Normalize raw metrics only within compatible cohorts, then aggregate percentiles using versioned `q` factors. Apply trait weights 0.40/0.18/0.25/0.10/0.07 and 70/30 external/local blend; if one whole component is absent, use the available component unchanged and mark `Частичная`. If both are absent, return no numeric score. For ordinary traffic, exclude canceled/user-input-invalid calls; require `n>=10` comparable successful calls for a local speed percentile; compute stability as success-rate and explicit-feedback average when both are present. +1 is total-score-only, only for a direct same-class predecessor, and is `Предварительная`.
+- [ ] **Step 4: Run** the math tests and inspect serialized snapshots to ensure inputs, coefficients, algorithm version, coverage, and explanations are reproducible.
+
+### Task 4: Add cache-aware background refresh and incremental recomputation
+
+**Files:**
+- Create: `app/core/ratings/service.py`
+- Modify: `app/ui/web_bridge.py`
+- Test: `tests/test_rating_refresh.py`
+
+**Interfaces:**
+- `RatingService.refresh_sources(now, force=False) -> RefreshReport` fetches only due/changed allowlisted sources.
+- `RatingService.recompute_for_change(change_set) -> list[RatingSnapshot]` updates affected cohorts/models, reusing cached observations.
+
+- [ ] **Step 1: Write failing tests** for ETag/Last-Modified cache, 24-hour schedule, manual refresh, timeout/backoff, stale-cache fallback, unchanged-content no-op, new-model full comparison from cache, and changed-source limited recomputation.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_rating_refresh.py -q`; verify absent refresh behavior fails.
+- [ ] **Step 3: Implement** cache updates and worker scheduling through the existing Qt `TaskRunner`. On ordinary refresh, fetch only due sources; if content is unchanged, do not recalculate. On an observation change, recompute the affected cohort and dependent snapshots. On a new model or explicitly missing required assessment, perform a full catalog comparison using cached data, fetching only required missing/stale records. Store failures without deleting prior successful observations.
+- [ ] **Step 4: Run** tests with fake time and stub HTTP responses; assert no provider chat/completion transport is invoked.
+
+### Task 5: Expose every discovered model and rating provenance in the catalogue
+
+**Files:**
+- Modify: `app/core/registry.py`
+- Modify: `app/ui/web_bridge.py`
+- Modify: `app/web/app.js`
+- Modify: `app/web/style.css`
+- Test: `tests/test_model_catalog.py`
+
+**Interfaces:**
+- Snapshot includes every discovered model/source with source availability, confirmed/guessed mapping status, score, five characteristic values, component coverage, status, source citations, and score history reference.
+- Sort rated models by total score descending; place preliminary scores after evidence-backed scores when tied; place `Не оценена` entries last. Never filter by rating existence.
+
+- [ ] **Step 1: Write failing tests** for all-model visibility with null rating, disabled/inactive source visibility, score/status sort, expandable original provider IDs, rename/alias correction, split/merge confirmation, and preservation of uncertain matches as unrouted.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_model_catalog.py -q`; confirm absent catalogue behavior fails.
+- [ ] **Step 3: Implement** snapshot and UI catalogue using the existing Registry; add visible score evidence/history and controls to correct logical model/provider-ID associations. Keep the old categories and data intact even though their navigation tab is removed.
+- [ ] **Step 4: Run** catalog tests and verify models with no scores remain visible as `Не оценена`.
+
+### Task 6: Build the constrained agent service on the selected Router model
+
+**Files:**
+- Create: `app/core/agent/service.py`
+- Create: `app/core/agent/tools.py`
+- Create: `app/core/agent/instructions.md`
+- Modify: `app/ui/web_bridge.py`
+- Test: `tests/test_router_agent.py`
+
+**Interfaces:**
+- Agent accepts selected logical model ID, prompt, optional images, optional reasoning effort, and cancellation token; returns progress, tool/action report, verification state, and user-facing response.
+- Tool executor exposes only typed Router actions; credential creation delegates to the existing native secure prompt and stores only in keyring.
+
+- [ ] **Step 1: Write failing tests** for readiness/startup, instruction/tool discovery, selected model routing, sequential tool/action/verify flow, unsupported tool-call model rejection, cancellation, secret redaction, and rejection of arbitrary shell/filesystem/browser actions.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_router_agent.py -q`; verify the new agent contract is absent.
+- [ ] **Step 3: Implement** tool-call orchestration via the selected Router model. Redact credentials before model context; use opaque local IDs, never return keyring values. Verify postconditions by reading the Registry/Proxy state rather than trusting the model's claim. Keep operations on the existing Router only.
+- [ ] **Step 4: Run** security tests with canary secrets and an adversarial prompt; prove no secret enters request traces, SQLite, or logs and no tool outside the allowlist executes.
+
+### Task 7: Replace the management navigation and implement the composer
+
+**Files:**
+- Modify: `app/web/index.html`
+- Modify: `app/web/app.js`
+- Modify: `app/web/style.css`
+- Modify: `app/ui/web_bridge.py`
+- Modify: `app/ui/window_chrome.py`
+- Modify: `app/ui/web_window.py`
+- Test: `tests/test_router_agent_gui.py`
+- Test: `tests/test_window_chrome.py`
+
+**Interfaces:**
+- Navigation replaces Providers, API Keys, Matching, Types, and Local AI with **«Добавить модели»** and **«Модели»**; server/log/settings features remain.
+- Composer sends the selected Router model a user prompt, optional image only when the selected source advertises vision, and supported reasoning effort. Text grows until a max height, then scrolls. Include model enable/disable controls; do not show «Полный доступ».
+
+- [ ] **Step 1: Write failing GUI/web tests** for the two navigation pages, composer resizing/scrolling, capability-aware model/image selection, reasoning control, enable/disable actions, progress/verification messages, titlebar double-click maximize/restore, and preservation of existing server/settings controls.
+- [ ] **Step 2: Run** `.\.venv\Scripts\python.exe -m pytest tests\test_router_agent_gui.py tests\test_window_chrome.py -q`; confirm new UI contracts fail.
+- [ ] **Step 3: Implement** responsive Stitch-aligned markup and event wiring. Keep all network/agent work in the background, make unsupported vision/tool-call capabilities explicit, and preserve window control hit regions.
+- [ ] **Step 4: Run** GUI tests plus `node --check app/web/app.js`; verify inputs do not lose focus or jump during refresh.
+
+### Task 8: End-to-end validation and Windows delivery
+
+**Files:**
+- Modify only when needed: `router_onefile.spec`, `router.spec`, build scripts, desktop shortcut/build artifact
+- Test: full `tests/` suite and frozen EXE smoke test
+
+- [ ] Run `.\.venv\Scripts\python.exe -m compileall -q app tests`, `node --check app/web/app.js`, `.\.venv\Scripts\python.exe -m pip check`, and the full `.\.venv\Scripts\python.exe -m pytest -q`.
+- [ ] Build with `cmd /c build_onefile.bat`; smoke-test QWebEngine, startup, agent-disabled mode, model catalogue, cached ratings, and Proxy start/stop without sending test requests to provider models.
+- [ ] Verify `%LOCALAPPDATA%\APIRouter\database\router.db` is retained, existing keyring entries are untouched, and score history survives app restart.
+- [ ] Back up the current desktop EXE/shortcut before replacing; copy the verified EXE to the existing desktop application folder and compare SHA-256 with `dist\APIRouter.exe`.
+- [ ] Record any public source unavailable because its format/terms prevent reliable automated retrieval; keep cached data and do not fabricate replacements.

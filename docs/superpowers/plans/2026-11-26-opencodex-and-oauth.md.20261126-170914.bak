@@ -1,0 +1,71 @@
+# OpenCodex Custom Provider + OAuth — Plan
+
+> **For agentic workers:** Use TDD for each behavior. The project directory has no Git metadata; before replacing any existing file, save a timestamped neighboring `.bak` copy.
+
+**Goal:** Make the standalone Router a reliable Custom OpenAI-compatible provider for OpenCodex v2.100.10, then add only provider-specific OAuth flows that are documented and appropriate for API access.
+
+**Architecture:** OpenCodex remains the client-side gateway. It connects to this app as a Custom `openai-chat` provider at `http://127.0.0.1:<port>/v1` using the Router's local master key. Router groups manually selected upstream sources and keeps their credentials in Windows Credential Manager. OAuth is owned by Router, is provider-specific, and must not depend on OpenCodex private sessions or undocumented token scraping.
+
+**Tech Stack:** Existing Python 3.10, PySide6/QWebEngine/QWebChannel, LiteLLM Proxy in a separate process, SQLite Registry, Windows Credential Manager (`keyring`), pytest, PyInstaller one-file EXE.
+
+**Spec:** User-confirmed OpenCodex Custom provider route; one upstream source belongs to one logical model group; same-computer-only listener; preserve per-key/per-model error escalation.
+
+## Global Constraints
+
+- Do not replace the Python/PySide6 backend or remove existing working features.
+- API keys and OAuth tokens belong only in Windows Credential Manager; never in SQLite, JSON/YAML, logs, JavaScript, or command-line arguments.
+- New model sources are not auto-merged. A user explicitly chooses a logical model group.
+- The local API is bound to loopback unless the user later requests LAN access.
+- OAuth support is provider-specific. Do not copy OpenCodex account sessions, scrape private endpoints, or promise OAuth for arbitrary custom URLs.
+- Preserve existing user data; back up each source file before editing and keep DB migrations additive.
+- Update the desktop EXE only after tests and build validation pass.
+
+## Review Focus
+
+1. OpenCodex model namespaces must resolve to a single Router logical model, without accidentally changing the real upstream Model ID.
+2. Streaming and tool-call Chat Completions must survive source fallback and not leak partial output from a failed source.
+3. Expired/invalid OAuth tokens must not be logged; refresh failure must isolate only its credential.
+4. OAuth account/subscription login may be restricted by provider terms and is not interchangeable with official API OAuth.
+5. Loopback-only binding and one local master key must remain enforced for the single-computer setup.
+
+## Tasks
+
+### Task 1: Pin the OpenCodex v2.100.10 HTTP contract
+
+**Files:** `tests/test_proxy_failure_callback.py` (modify), `tests/test_opencodex_compat.py` (create if tests can stay independent), `app/core/storage.py` only if a failing test proves a config defect.
+
+- [x] Add an end-to-end test for bearer auth, `GET /v1/models`, `POST /v1/chat/completions`, streaming SSE, tool calls, and fallback; it uses the public model ID after OpenCodex strips its provider namespace.
+- [x] Run the new test against the existing backend: pass. No production-code fix was needed for the tested Custom/openai-chat contract.
+- [x] Run the full suite: 114 passed. Run Python compile, Node syntax check and `pip check`.
+
+### Task 2: Document connection in OpenCodex
+
+**Files:** `FIRST_RUN_RU.md` (modify after backup), `docs/OpenCodex-v2.100.10.md` (create).
+
+- [x] Document Custom provider selection, `openai-chat`, Base URL ending in `/v1`, local Router key, provider/model namespace, and model refresh in `docs/OpenCodex-v2.100.10.md`.
+- [x] State that OpenCodex's built-in Codex/Responses route is distinct and unchanged.
+- [x] Document that local mock tests verify protocol/fallback, not real provider credentials, access or billing.
+
+### Task 3: OAuth feasibility and secure boundary
+
+**Files:** `docs/oauth-provider-support.md` (create), then focused tests/source modules chosen from the evidence matrix.
+
+- [ ] Inventory each candidate provider's documented OAuth flow for API inference (auth type, refresh, client registration, terms/risk); do not equate the OpenCodex account-login list with APIs that allow third-party use.
+- [x] Confirm scope: user accepted official API OAuth only where third-party proxy use is supported; subscription/CLI flows that are prohibited or undocumented remain out of Router.
+- [x] Record current OAuth boundary in `docs/oauth-support.md`; no OAuth code is claimed as implemented.
+- [ ] Define a credential abstraction that stores refresh/access secrets only in keyring and refreshes without logging or passing secrets in CLI arguments.
+- [ ] Add local fake OAuth-server tests for PKCE/device authorization, callback state validation, refresh, expiry, revoke, and persistence.
+- [ ] Implement eligible provider adapters one by one; include provider-specific tests. Keep API-key entry as the fallback for providers without supported OAuth.
+
+### Task 4: Full verification and desktop delivery
+
+**Files:** final PyInstaller EXE and desktop copy; relevant docs.
+
+- [ ] Run `pip check`, Python compile, JS syntax check, and the full pytest suite.
+- [x] Run onefile Proxy smoke tests for model list, Chat Completions, streaming, tool calls, source fallback, and process-tree shutdown (existing EXE; no production Python files changed in this phase).
+- [ ] Launch the onefile GUI with an isolated data directory and verify Qt WebEngine starts.
+- [x] Desktop EXE did not need rebuilding in this phase because production application code was unchanged; source and desktop EXE hashes match.
+
+## Current Known Gap
+
+The prior version verified standard Chat Completions and a 429-to-backup fallback using local mocks. It did not yet verify OpenCodex-specific model namespacing, streaming/tool-call behavior, or OAuth. Do not report those as supported until their tests pass.

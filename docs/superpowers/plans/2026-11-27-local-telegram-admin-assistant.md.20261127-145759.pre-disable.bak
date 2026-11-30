@@ -1,0 +1,90 @@
+# Local Telegram Admin Assistant — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking. No Git metadata exists in this workspace; back up existing files before modifying them.
+
+**Goal:** Fix the Router window chrome and add a local-only assistant that imports provider/model data from pasted posts or selected Telegram channels, resumes a full-history scan, and sends safe reports/links to the user's private output channel.
+
+**Architecture:** Keep the Python 3.10/PySide6 GUI, QWebChannel, SQLite registry, keyring, and separate LiteLLM Proxy. Run local inference and Telegram MTProto in background workers. Use a strict parser/validator around model output; extracted credentials go only to Windows Credential Manager, and all new sources stay disabled until user review. Telegram history cursor and deduplication metadata live in SQLite.
+
+**Tech Stack:** Existing Python 3.10, PySide6, PyInstaller, SQLite and keyring; local inference is Qwen2.5-1.5B-Instruct GGUF Q4_K_M with a pinned AVX2/no-AVX-512 llama-cpp-python CPU wheel, and Telegram user-client is Telethon MTProto.
+
+**Spec:** User-approved behavior in this conversation. Telegram post text must never be sent to cloud inference. Telegram account session, API credentials and provider API keys stay in Windows Credential Manager. Public posts/links and masked identifiers may be reported to the private output channel; raw provider keys and the Router master key are never posted.
+
+## Global Constraints
+
+- Bind application API to loopback; retain LiteLLM Proxy as its own process.
+- The spare Telegram account is used only for explicitly selected source channels and the configured private destination channel.
+- Scan existing channel history oldest-to-newest, checkpoint each completed message, deduplicate by `(channel_id, message_id)`, honor `FloodWait`, and resume after restart.
+- Do not persist raw post text, API secrets, login codes, 2FA passwords, API hashes or Telegram StringSession in SQLite, JSON/YAML, logs, or JavaScript.
+- Stage 1 imports remain disabled until reviewed by the user; no automatic paid/provider test requests.
+- The local assistant may learn non-secret corrections, but must not rewrite or execute application code. Parser/schema changes ship with app updates.
+- All long-running inference, Telegram, network and model-download work runs off the GUI thread.
+- Back up every modified source/config file and existing EXE. Rebuild and update the desktop app only after verification.
+
+## Review Focus
+
+1. Model output invents or misattributes a key/model/link — every imported field must cite source text and pass deterministic validation; uncertain items remain drafts.
+2. A Telegram session/key leaks through logs, QWebChannel, databases or report messages — test all boundaries with canary secrets.
+3. A long initial scan is interrupted or rate-limited — test durable cursors, idempotency and flood-wait resume.
+4. GUI blocks during model download, inference or Telegram history scan — test Qt remains responsive and cancellation works.
+5. The native drag area overlaps window controls or fails when maximized — test titlebar hit regions and native move fallback.
+
+## Tasks
+
+### Task 1: Repair window move and app icon
+
+**Files:** `app/ui/web_window.py`, `router_onefile.spec`, `router.spec`, `tests/test_window_chrome.py`.
+
+- [x] Add tests for titlebar hit-testing/native move fallback, provided `.ico`, and both frozen build specs.
+- [x] Make titlebar move use Qt's system move and Windows `WM_NCLBUTTONDOWN` fallback, excluding window controls.
+- [x] Set the Qt application/window icon and embed `иконка/API Router.ico` in both PyInstaller specs.
+- [x] Frozen GUI smoke confirmed SQLite initialization and QtWebEngine renderer; EXE build log embedded the ICO and desktop shortcut now targets the updated EXE with its embedded icon. Drag hit-testing/native move fallback are covered by automated tests.
+
+### Task 2: Local assistant runtime and extraction schema
+
+**Files:** new `app/core/assistant/` modules, `requirements.txt`, PyInstaller spec, tests for model adapter/extraction.
+
+- [x] Pin the Qwen model revision/size/LFS SHA-256 and Apache-2.0 license. The upstream Windows wheel crashed on this Ryzen 5 4600G with `STATUS_ILLEGAL_INSTRUCTION`; rebuild llama-cpp-python 0.3.38 with AVX2 enabled, AVX-512/native-host tuning disabled. Verified backend init and real model inference.
+- [x] Download the model to `%LOCALAPPDATA%\APIRouter\runtime\models\<revision>` with atomic file replacement and SHA-256 verification; keep weights outside the EXE.
+- [x] Define structured candidate/result schema, source-evidence validation, link sanitization, and secret-free public reports.
+- [x] Add deterministic import validation, keyring-only secret persistence, disabled credentials/sources, persistent provider/assistant registration links, category assignment, and rollback on import failure.
+- [ ] Add a UI for recording non-secret user corrections; current update behavior is shipped through Router version updates.
+
+### Task 3: Stage 1 pasted-post import
+
+**Files:** assistant import service, SQLite migration/repository, `app/ui/web_bridge.py`, `app/web/app.js`, GUI tests.
+
+- [x] Add a local paste/import screen; post text only goes to the local model worker.
+- [x] Extract candidates, persist keys only through keyring, create provider/credential/model records disabled, save signup links and return a redacted report.
+- [x] Automatically commit source-evidenced fields after local analysis and return the summary immediately; new credentials/models remain disabled, and duplicate existing credentials are not disabled or modified.
+- [x] Warn and require an explicit confirmation when enabling a provider key or model source; remind that posted credentials need authorization and provider usage can be billable.
+- [x] Test valid/ambiguous/malformed model output, source-evidence checks, categories, links, keyring-only storage, and disabled routes.
+
+### Task 4: Stage 2 Telegram user-client ingestion
+
+**Files:** new Telegram worker/client and storage, UI bridge/page, requirements/spec, Telegram tests.
+
+- [x] Add the Telethon MTProto client; each sequential background scan owns an asyncio loop/client and never does network work on the GUI thread.
+- [x] Add native first-run API Hash/phone/code/2FA prompts; only API Hash and StringSession persist in Credential Manager.
+- [x] Let the user configure source channel(s) and private destination; scan oldest-to-newest, then poll for new posts on app start.
+- [x] Persist monotonic channel cursors and processed message IDs, recover after restart, handle FloodWait, stop on close/user request, and report progress.
+- [x] Run posts through local extraction and disabled-source import.
+- [x] Publish message links, registration links, provider/model names and masked key information only to the configured destination.
+- [x] Test account config/session storage, report redaction, deduplication/cursors, and a mocked full-history scan.
+
+### Task 5: Build, delivery and end-to-end verification
+
+**Files:** tests, docs, `dist/APIRouter.exe`, desktop application copy.
+
+- [x] Run full pytest (147 passed), `pip check`, Python compile, Node syntax check, local model download/hash verification and real CPU inference smoke.
+- [ ] Verify window drag/icon, Stage 1 import/review, Stage 2 history scan/resume/link posting, keyring-only secrets and GUI responsiveness.
+- [ ] Rebuild after the final source change, re-run frozen assistant/GUI/Proxy smoke tests, then update desktop EXE/shortcut and verify matching hashes.
+- [x] Document model download size/license, Telegram API ID/hash setup, account/session risks, and remaining limits in `docs/local-telegram-assistant.md`.
+
+## Known Boundaries
+
+- This is not a literal distillation of the hosted assistant's private model weights. It is a task-specific local model plus deterministic validation and user corrections.
+- Telegram may deny access to unavailable/deleted/protected messages or impose FloodWait; scans must pause and resume rather than bypass limits.
+- A local model can still misunderstand posts; imports are drafts, uncertain values require user review, and no provider request is sent automatically.
+- Publicly posted keys are not proof of permission. The Router keeps new keys/models disabled and warns about authorization and possible provider billing before manual activation.
+- The complete pytest suite reported all tests passing, but this Windows/PySide6 build intermittently exits with a native access violation after the pytest summary during interpreter shutdown; the GUI test modules pass when run individually.
